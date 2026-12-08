@@ -657,6 +657,8 @@ export function buildScenes() {
       const k = (t - c9) / (tPeter - c9);
       ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); fx.skyGrad(ctx, [[0, '#050304'], [1, '#120806']]); ctx.restore();
       fx.embers(ctx, t, 23, 90, 0, 0, W, H, '#ff9a4a', 4, 60);
+      const rise = smooth((t - tUni) / (tPeter - tUni));
+      fx.glow(ctx, W / 2, H * 0.45, 900, '#b45cff', 0.25 + 0.45 * rise); fx.glow(ctx, W / 2, H * 0.45, 420, '#fff2c0', 0.5 * rise);
       const pw = 900, ph = 1150;
       const [pc, pg] = canvas('px_panel', pw, ph);
       // inside the panel (sepia)
@@ -675,7 +677,7 @@ export function buildScenes() {
       fx.halftone(pg, 0.12);
       pg.lineWidth = 18; pg.strokeStyle = '#f2e6c4'; pg.strokeRect(9, 9, pw - 18, ph - 18);
       // burn-away from the edges on "universe"
-      const burn = smooth((t - tUni + 0.2) / 0.95);
+      const burn = smooth((t - tUni + 0.15) / (tPeter - tUni + 0.12));
       if (burn > 0) {
         const img = pg.getImageData(0, 0, pw, ph), d = img.data;
         for (let y = 0; y < ph; y += 1) for (let x = 0; x < pw; x++) {
@@ -728,12 +730,12 @@ export function buildScenes() {
     fx.speedLines(ctx, 540, 800, pulse(t, tSnap2, tSnap2 + 0.4), t, '#ffffff', 90, 280);
     fx.flash(ctx, smooth((t - tSnap2) / 0.35), '#fffaf0');
   }, (ctx, t) => {
-    caption(ctx, t, c9 + 0.2, tPeter - 0.1, 'THE TIMELINE WE KNOW...', '#ffd93b', 190);
+    caption(ctx, t, c9 + 0.2, tPeter - 0.4, 'THE TIMELINE WE KNOW...', '#ffd93b', 300);
     sfxWord(ctx, t, tSnap2, 0.55, 'SNAP!', 760, 560, 200, '#ffd93b', 0.14);
   });
 
   // ---------------- 11. Tony returns ----------------
-  const tKneel = ws('have', 2) - 0.2, tHeart = ws('heartbreaking?'), tClose = ws('even') - 0.3;
+  const tKneel = ws('of', 4) + 0.1, tHeart = ws('heartbreaking?'), tClose = tHeart - 0.1;
   add('return', c10, END + 1, (ctx, t) => {
     const L = LOOK.dawn;
     if (t < tKneel) {

@@ -44,7 +44,7 @@ tChg = ws('changes'); tFace = ws('Thanos', 2) - 0.1; tSW = ws('Scarlet', 2); tDS
 tRem = ws('Remember,') - 0.1; tThis = ws('This') - 0.1; tNever = ws('never'); tReach = ws('reach'); tGaunt = ws('Gauntlet.')
 tSac = ws('ultimate') - 0.1; tImag = ws('Imagine', 2) - 0.1; tWear = ws('wearing'); tGt = ws('Gauntlet.', 2)
 tPeter = ws('Peter', 3) - 0.1; tSacs = ws('sacrifices'); tBring = ws('bring') - 0.05; tUni = ws('universe...')
-tKneel = ws('have', 2) - 0.2; tHeart = ws('heartbreaking?'); tClose = ws('even') - 0.3
+tKneel = ws('of', 4) + 0.1; tHeart = ws('heartbreaking?'); tClose = tHeart - 0.1
 hit = tTogether + 0.25
 
 music = np.zeros((N, 2)); sfx = np.zeros((N, 2))
