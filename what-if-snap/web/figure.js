@@ -353,7 +353,9 @@ function sampleFigure(id, p, dir, dust, seed, yaw) {
   });
 }
 export function dustParticles(ctx, id, p, x, y, size, dir, dust, t, seed, yaw = 0.95) {
-  const P = sampleFigure(id, p, dir, dust, seed, yaw);
+  // dust.sp: fixed pose to sample from when the figure's pose changes during the
+  // shot, so every render worker builds the same particle set
+  const P = sampleFigure(id, dust.sp || p, dir, dust, seed, yaw);
   const band = 0.09;
   const wind = dust.wind || [0.55, -0.22];
   const col = hexRGB(dust.ember || '#ff8a3a');

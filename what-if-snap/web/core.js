@@ -99,9 +99,11 @@ export function shake(t, kicks, seed = 1) {
   let sx = 0, sy = 0, r = 0;
   for (const [tk, amp, dur = 0.5] of kicks) {
     const a = t - tk; if (a < 0 || a > dur) continue;
-    const e = amp * Math.pow(1 - a / dur, 2);
-    sx += wob(t, seed + tk * 3, 28) * e; sy += wob(t, seed + tk * 5 + 1, 31) * e;
-    r += wob(t, seed + tk * 7 + 2, 22) * e * 0.0012;
+    // 2-frame ramp-in: the jolt is fast but continuous, so motion blur smears it instead of doubling it
+    const e = amp * Math.pow(1 - a / dur, 2) * Math.min(1, a / 0.06);
+    // ~12-15 Hz: reads as a heavy camera hit instead of per-frame jitter
+    sx += wob(t, seed + tk * 3, 13) * e; sy += wob(t, seed + tk * 5 + 1, 15) * e;
+    r += wob(t, seed + tk * 7 + 2, 10) * e * 0.0012;
   }
   return { sx, sy, r };
 }

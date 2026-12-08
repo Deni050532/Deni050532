@@ -745,7 +745,7 @@ export function buildScenes() {
       layer(ctx, cam, 1, () => {
         // particles flow in and Tony re-forms (the dust effect in reverse)
         const form = 1 - smooth((t - c10 - 0.1) / 1.6);
-        drawFigure(ctx, 'tonyR', pose('stand', { head: lerp(-0.3, 0.1, smooth(k)) }), 0, 700, 760, { t, light: [0, -1], yaw: 0.3, dust: { p: form, dur: 3, ember: '#ffd27a', dz: [0, -1], wind: [-0.4, -0.15] }, key: 'tret', rimA: 1 });
+        drawFigure(ctx, 'tonyR', pose('stand', { head: lerp(-0.3, 0.1, smooth(k)) }), 0, 700, 760, { t, light: [0, -1], yaw: 0.3, dust: { p: form, dur: 3, ember: '#ffd27a', dz: [0, -1], wind: [-0.4, -0.15], sp: pose('stand', { head: 0.1 }) }, key: 'tret', rimA: 1 });
         fx.glow(ctx, 0, 300, 600, '#fff2c0', 0.4 * form);
         fx.ash(ctx, t, 25, 110, -800, -700, 800, 1000, '#fff0d0', 3, 20, 0.45);
       });

@@ -428,9 +428,10 @@ export function vignette(ctx, a = 0.55, col = '0,0,0') {
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore();
 }
 export function grain(ctx, f, a = 0.06) {
-  const tex = grainTex(f % 4);
+  // shift the texture every frame so the grain never repeats in a visible 4-frame loop
+  const tex = grainTex(f % 4), ox = -hash1(f, 11) * 90, oy = -hash1(f, 23) * 90;
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'overlay'; ctx.globalAlpha = a;
-  ctx.drawImage(tex, 0, 0, W, H); ctx.restore();
+  ctx.drawImage(tex, ox, oy, W + 90, H + 90); ctx.restore();
 }
 export function halftone(ctx, a = 0.25, col = '#000000', step = 14) {
   const pat = cached('ht' + col + step, () => {
