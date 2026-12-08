@@ -292,20 +292,20 @@ def whoosh(t, dur=0.6, gain=0.4, f0=400, f1=3000, pan=0.0):
     m = np.sin(np.pi * k * 0.5) ** 2
     out = lo * (1 - m) + hi * m
     e = np.sin(np.pi * k) ** 1.5
-    put(sfx, lp(out * e, 9000), t - dur * 0.5, gain, pan)
+    put(sfx, lp(out * e, 6000), t - dur * 0.5, gain, pan)
 def click_snap(t, gain=0.7):
     n = int(0.08 * SR); tt = np.arange(n) / SR
     x = bp(noise(n), 1800, 7000) * np.exp(-tt / 0.006) + np.sin(2 * np.pi * 1400 * tt) * np.exp(-tt / 0.01) * 0.5
     put(sfx, x, t, gain)
 def dust_hiss(t, dur=1.6, gain=0.25, pan=0.0):
     n = int(dur * SR); tt = np.arange(n) / SR
+    # soft ash/sand trickle: sparse dark grains, no steady hiss bed (that read as noise)
     grains = np.zeros(n)
-    for _ in range(int(dur * 900)):
-        p = rng.integers(0, n - 400); L = rng.integers(60, 400)
+    for _ in range(int(dur * 320)):
+        p = rng.integers(0, n - 600); L = rng.integers(120, 600)
         grains[p:p + L] += rng.standard_normal(L) * np.hanning(L) * rng.random()
-    x = hp(grains, 2500) * np.sin(np.pi * np.minimum(1, tt / dur)) ** 0.7
-    x += bp(noise(n), 3000, 9000) * 0.15 * np.sin(np.pi * tt / dur)
-    put(sfx, x, t, gain, pan)
+    x = bp(grains, 900, 4500) * np.sin(np.pi * np.minimum(1, tt / dur)) ** 0.7
+    put(sfx, x, t, gain * 0.55, pan)
 def shimmer(t, dur=1.4, gain=0.2, base=1200, pan=0.0):
     n = int(dur * SR); tt = np.arange(n) / SR; x = np.zeros(n)
     for _ in range(26):
@@ -316,15 +316,15 @@ def shimmer(t, dur=1.4, gain=0.2, base=1200, pan=0.0):
     put(sfx, x, t, gain, pan)
 def crackle(t, dur=1.0, gain=0.25, dens=400, pan=0.0, hi=True):
     n = int(dur * SR); x = np.zeros(n)
-    idx = rng.integers(0, n - 50, int(dens * dur))
+    idx = rng.integers(0, n - 50, int(dens * dur * 0.5))
     for i in idx: x[i:i + 30] += rng.standard_normal(30) * np.exp(-np.arange(30) / 6) * rng.random()
-    x = hp(x, 1500) if hi else x
+    x = bp(x, 1200, 5000) if hi else lp(x, 3000)
     x *= np.sin(np.pi * np.arange(n) / n) ** 0.4
-    put(sfx, x, t, gain, pan)
+    put(sfx, x, t, gain * 0.6, pan)
 def zap(t, dur=0.5, gain=0.3, pan=0.0):
     n = int(dur * SR); tt = np.arange(n) / SR
     buzz = np.sign(np.sin(2 * np.pi * (90 + 40 * np.sin(2 * np.pi * 13 * tt)) * tt)) * 0.3
-    x = (bp(noise(n), 1500, 8000) * (rng.random(n) > 0.6) + lp(buzz, 3000)) * np.exp(-tt / (dur * 0.4))
+    x = (bp(noise(n), 1200, 5000) * (rng.random(n) > 0.6) + lp(buzz, 3000)) * np.exp(-tt / (dur * 0.4))
     put(sfx, x, t, gain, pan)
 def thunder(t, gain=0.5):
     n = int(3.0 * SR); tt = np.arange(n) / SR
@@ -435,7 +435,10 @@ def level(x, win=1.2, strength=0.75, lo=-12, hi=4):
     g = np.interp(np.arange(len(m)), np.arange(n) * w + w / 2, 10 ** (gdb / 20))
     return x * g[:, None]
 mus = level(mus, strength=0.9, lo=-14)
-sfx_out = level(sfx_out, win=0.6, strength=0.5, lo=-9, hi=2)
+# the SFX stem is band-limited to 8 kHz (no hiss on top) and only ever turned down, never up,
+# so quiet noisy tails are not lifted into an audible bed
+sfx_out = lp(sfx_out, 8000, 4)
+sfx_out = level(sfx_out, win=0.6, strength=0.5, lo=-9, hi=0)
 sf.write(f'{OUT}/music.wav', mus.astype(np.float32), SR)
 sf.write(f'{OUT}/sfx.wav', sfx_out.astype(np.float32), SR)
 print('music/sfx written', N / SR, 's')

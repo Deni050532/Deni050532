@@ -5,7 +5,7 @@ usage: python3 tools/mix.py voice.wav music.wav sfx.wav out.wav"""
 import sys, numpy as np, soundfile as sf
 from scipy import signal
 SR = 48000
-SFX_RATIO = 0.32   # SFX sit below the 50 % ceiling (about -10 dB) so the narration always stays on top
+SFX_RATIO = 0.26   # SFX about -12 dB under the voice (impacts kept at their earlier level after the hiss was removed)
 def load(p):
     x, sr = sf.read(p, always_2d=True)
     if sr != SR:

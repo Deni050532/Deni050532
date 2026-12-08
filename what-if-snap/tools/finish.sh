@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Final master: one linear gain to -14 LUFS + -1 dBFS peak limiter, H.264 (CRF 19, peaks capped at 9 Mbps,
+# Final master: one linear gain to -14 LUFS + -1 dBFS peak limiter, H.264 (CRF 20, peaks capped at 8 Mbps,
 # keyframe every 2 s so phones and in-app players stream it without stalling) + AAC, QA.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -13,7 +13,7 @@ ffmpeg -hide_banner -loglevel error -y -i work/mix.wav -t "$DUR" \
   -af "volume=${GAIN}dB,alimiter=limit=0.85:attack=2:release=60:level=false,afade=t=out:st=$(python3 -c "print($DUR-0.4)"):d=0.4" \
   -ar 48000 -c:a pcm_s16le work/master.wav
 ffmpeg -hide_banner -loglevel error -y -framerate 30 -i work/frames/f%04d.jpg -i work/master.wav \
-  -c:v libx264 -preset slow -crf 19 -maxrate 9M -bufsize 12M -g 60 -keyint_min 30 \
+  -c:v libx264 -preset slow -crf 20 -maxrate 8M -bufsize 8M -g 60 -keyint_min 30 \
   -pix_fmt yuv420p -profile:v high -level 4.2 -r 30 \
   -c:a aac -b:a 192k -ar 48000 -frames:v "$FR" -t "$DUR" -movflags +faststart \
   -metadata title="What If Thanos Snapped The Other Half? (fan theory)" "$OUT"

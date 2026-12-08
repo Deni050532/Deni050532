@@ -651,6 +651,26 @@ export function buildScenes() {
 
   // ---------------- 10. instead of Tony... Peter snaps ----------------
   const tPeter = ws('Peter', 3) - 0.1, tSacs = ws('sacrifices'), tBring = ws('bring') - 0.05, tUni = ws('universe...');
+  // Reality re-forming inside the post-snap white-out: an expanding warm ring and rising gold
+  // dust, so the ~1 s of white keeps moving instead of reading as a frozen frame. Drawn as an
+  // overlay (after bloom, which would wash it out) and carried across the cut into 'return'.
+  function reform(ctx, t) {
+    const env = smooth((t - tSnap2 - 0.25) / 0.3) * (1 - smooth((t - c10 - 0.1) / 0.5));
+    if (env <= 0.002) return;
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+    const kr = clamp((t - tSnap2 - 0.25) / (c10 + 0.6 - tSnap2 - 0.25)), R = 160 + 1250 * easeOut(kr);
+    const g = ctx.createRadialGradient(540, 900, R * 0.7, 540, 900, R);
+    g.addColorStop(0, 'rgba(255,185,90,0)'); g.addColorStop(0.75, `rgba(255,170,70,${0.38 * env * (1 - 0.5 * kr)})`); g.addColorStop(1, 'rgba(255,185,90,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    for (let i = 0; i < 70; i++) {
+      const r1 = hash1(i, 5), r2 = hash1(i, 9), r3 = hash1(i, 13);
+      const x = 540 + (r1 - 0.5) * 1300 + Math.sin(t * (0.8 + r3) + i) * 30;
+      const y = 1900 - ((r2 * 1900 + (t - tSnap2) * (140 + r3 * 220)) % 1900);
+      ctx.fillStyle = `rgba(206,140,50,${env * (0.3 + 0.45 * r3)})`;
+      ctx.beginPath(); ctx.arc(x, y, 3 + r3 * 6, 0, TAU); ctx.fill();
+    }
+    ctx.restore();
+  }
   add('snap', c9, c10, (ctx, t) => {
     if (t < tPeter) {
       // memory panel: the timeline we know, burning away
@@ -718,7 +738,7 @@ export function buildScenes() {
       return;
     }
     // the snap — and the universe goes white
-    const cam = { x: 0, y: 0, zoom: 1 + 0.15 * smooth((t - tBring) / 1.2), rot: -0.06 };
+    const cam = { x: 0, y: 0, zoom: 1 + 0.15 * smooth((t - tBring) / 1.2) + 0.05 * Math.max(0, t - tBring), rot: -0.06 };
     const sh = shake(t, [[tSnap2, 30, 0.6]]); cam.sx = sh.sx; cam.sy = sh.sy; cam.rot += sh.r;
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); fx.skyGrad(ctx, [[0, '#06030c'], [1, '#100618']]); ctx.restore();
     layer(ctx, cam, 1, () => {
@@ -732,6 +752,7 @@ export function buildScenes() {
   }, (ctx, t) => {
     caption(ctx, t, c9 + 0.2, tPeter - 0.4, 'THE TIMELINE WE KNOW...', '#ffd93b', 300);
     sfxWord(ctx, t, tSnap2, 0.55, 'SNAP!', 760, 560, 200, '#ffd93b', 0.14);
+    reform(ctx, t);
   });
 
   // ---------------- 11. Tony returns ----------------
@@ -781,7 +802,7 @@ export function buildScenes() {
       fx.ash(ctx, t, 27, 80, -600, -900, 600, 900, '#fff0d0', 4, 20, 0.4);
     });
     fx.vignette(ctx, 0.35, '20,8,0');
-  }, (ctx, t) => finalCard(ctx, t, tHeart - 0.1));
+  }, (ctx, t) => { reform(ctx, t); finalCard(ctx, t, tHeart - 0.1); });
 
   return S;
 }
