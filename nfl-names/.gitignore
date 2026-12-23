@@ -1,0 +1,5 @@
+work/*
+!work/timeline.json
+out/qa_sheet.jpg
+node_modules/
+__pycache__/
