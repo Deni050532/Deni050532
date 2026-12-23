@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Level-locked mix: music at 50 % (-6 dB) of the voice's gated RMS, SFX at 50 %
-with peaks capped at 0.7x the voice peak. One linear gain per stem, no ducking.
+with peaks capped at 0.7x the voice peak. One linear gain per stem, then gentle ducking under the voice.
 usage: python3 tools/mix.py voice.wav music.wav sfx.wav out.wav"""
 import sys, numpy as np, soundfile as sf
 from scipy import signal
 SR = 48000
-SFX_RATIO = 0.32   # effects about -10 dB under the voice
+SFX_RATIO = 0.42   # effects about -8 dB under the voice
 def load(p):
     x, sr = sf.read(p, always_2d=True)
     if sr != SR:
@@ -28,6 +28,10 @@ cap = 0.7 * np.abs(v).max()
 if np.abs(fx).max() > cap: fx *= cap / np.abs(fx).max()
 db = lambda a: 20 * np.log10(a + 1e-12)
 print(f"voice gated RMS {db(rv):.1f} dBFS | music {db(gated_rms(mu)) - db(rv):+.1f} dB vs voice | sfx {db(gated_rms(fx)) - db(rv):+.1f} dB vs voice | sfx peak/voice peak {np.abs(fx).max()/np.abs(v).max():.2f}")
+# ducking: bed breathes down under the narrator and back up in the pauses
+w = int(.02 * SR); e = np.abs(v.mean(1)); e = np.sqrt(signal.fftconvolve(e ** 2, np.ones(w) / w, 'same').clip(0)); on = (e > rv * .16).astype(float)
+k = np.hanning(int(.26 * SR)); on = np.clip(signal.fftconvolve(on, k / k.sum(), 'same') * 1.6, 0, 1)
+mu *= (1.45 - .62 * on)[:, None]; fx *= (1.35 - .5 * on)[:, None]
 mix = v + mu + fx
 sf.write(sys.argv[4], mix.astype(np.float32), SR, subtype='FLOAT')
 print('mix peak', np.abs(mix).max())

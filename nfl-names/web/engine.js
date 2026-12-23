@@ -165,6 +165,8 @@ export function field(g, t, o = {}) {
     for (let k = 1; k < 5; k++) for (const x of [-7, 7]) poly(g, [[x - .35, 0, i * 5 + k - .06], [x + .35, 0, i * 5 + k - .06], [x + .35, 0, i * 5 + k + .06], [x - .35, 0, i * 5 + k + .06]], ln); }
   for (const [n, z] of [['10', 35], ['20', 25], ['30', 15], ['40', 5]]) for (const d of [-1, 1]) planeText(g, n, [d * 15, 0, z], [1, 0, 0], [0, 0, -1], 2.6, 'rgba(240,246,240,.9)');
 }
+// swaying tufts right in front of the lens: near parallax layer
+export function tufts(g, t, wind = .15) { if (C.py > 5) return; for (let i = 0; i < 26; i++) { const z = C.pz + 1.9 + 3.6 * hash1(i, 21), gx = Math.floor(C.px / 9) * 9 + (hash1(i, 22) * 9), p = proj(gx - 4.5 + (gx - 4.5 < C.px - 4.5 ? 9 : 0) - (gx - 4.5 > C.px + 4.5 ? 9 : 0), 0, z); if (p.z < .8 || p.y > H + 200 || p.x < -80 || p.x > W + 80) continue; const h = p.s * .13 * (.7 + .6 * hash1(i, 23)), b = (Math.sin(t * (2.4 + wind * 9) + i) * .25 + wind * 1.6) * h; g.fillStyle = i % 2 ? '#3fae49' : '#54c45c'; g.strokeStyle = '#17602a'; g.lineWidth = 4; for (const k of [-1, 0, 1]) { g.beginPath(); g.moveTo(p.x + k * h * .3 - h * .12, p.y); g.quadraticCurveTo(p.x + k * h * .4, p.y - h * .6, p.x + k * h * .55 - b, p.y - h * (1 - Math.abs(k) * .25)); g.quadraticCurveTo(p.x + k * h * .5, p.y - h * .4, p.x + k * h * .3 + h * .12, p.y); g.fill(); g.stroke(); } } }
 export function goalPost(g) {
   const z = 54.5, s = '#ffd23f';
   const bar = (a, b, w) => { const p = proj(...a), q = proj(...b); g.lineCap = 'round'; for (const [c, k] of [[INK, w * 1.7], [s, w]]) { g.strokeStyle = c; g.lineWidth = Math.max(2, p.s * k); g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(q.x, q.y); g.stroke(); } };

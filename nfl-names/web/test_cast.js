@@ -1,9 +1,9 @@
-import * as C from './cast.js';
-let g; export function init(c) { g = c.getContext('2d'); }
-export function renderFrame(f) { const t = f / 30; g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#2c9434'; g.fillRect(0, 0, 1080, 1920);
-  const at = (x, y, s, fn) => { g.save(); g.translate(x, y); g.scale(s, s); fn(g); g.restore(); }; const H = (n, p) => q => C.human(q, { ...C.CAST[n], t, ...p });
-  at(130, 330, .28, H('giant', { face: { brow: .7, mouth: 'grin' } })); at(350, 330, .28, H('cowboy', { face: { look: [0, 0], brow: .2 } })); at(570, 330, .28, H('viking', { face: { brow: .8, mouth: 'shout' } })); at(790, 330, .28, H('pirate', { face: { mouth: 'smirk' } })); at(980, 330, .28, H('ref', { face: { eye: 1.3, mouth: 'wob', sweat: 1 } }));
-  at(130, 700, .28, H('charger', { face: { mouth: 'grin' }, hl: [-200, -720], hr: [200, -760] })); at(430, 700, .28, H('saint', { face: { mouth: 'smile' }, wings: C.wingsFn(t) })); at(720, 700, .28, H('safari', { face: { mouth: 'o' } })); at(950, 700, .3, q => C.dolphin(q, { t, face: { eye: 1.3, open: .6, sweat: 1 } }));
-  at(260, 1030, .34, q => C.beast(q, { kind: 'lion', t, roar: 1 })); at(760, 1030, .34, q => C.beast(q, { kind: 'bear', t }));
-  at(250, 1370, .35, q => C.eagle(q, { t, scream: 1 })); at(800, 1270, .42, q => C.jetSide(q, { t, pilot: { face: { eye: 1.6, mouth: 'o' } } }));
-  at(270, 1880, .4, q => C.ship(q, { t, kind: 'viking' })); at(800, 1880, .4, q => C.ship(q, { t, kind: 'pirate' })); at(800, 1500, .2, q => C.jetFront(q, { t })); at(560, 1480, .3, q => C.trophy(q, 0, 0)); at(560, 1340, .5, q => C.mapProp(q, 0, 0)); }
+import * as C from './cast.js'; const K = C.CAST; let g; export function init(c) { g = c.getContext('2d'); }
+export function renderFrame(f) { const t = f / 30; g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#4fae5a'; g.fillRect(0, 0, 1080, 1920);
+  const P = (n, x, y, s, o) => { g.save(); g.translate(x, y); g.scale(s, s); C.human(g, { ...K[n], t, ...o }); g.restore(); };
+  P('giant', 150, 330, .3, { cl: 0, cr: 0, hl: [-290, -560], hr: [290, -560], armsTop: true }); P('cowboy', 400, 330, .3, { run: .1 + t, dir: 1 }); P('cowboy', 640, 330, .3, { run: .35 + t, dir: -1, face: { eye: 1.4, look: [-1, 0], mouth: 'shout' } }); P('ref', 900, 330, .3, { run: .6 + t, dir: 1, face: { look: [-1, 0], eye: 1.5 } });
+  P('giant2', 150, 700, .3, { crouch: 1, hr: [240, -420], cr: 1, cl: 1 }); P('viking', 400, 700, .3, { walk: .15, face: { look: [.9, 0] } }); P('steel', 640, 700, .3, { face: { look: [0, -.9], mouth: 'o' } }); P('miner', 900, 700, .3, { air: 1, face: { look: [-.8, .6] } });
+  P('giant', 200, 1100, .3, { hat: 'fried', skin: '#4a4358', top: '#2c2740', glove: '#5c5468', armsTop: true, hr: [250, -640], cr: 1, over: g => { g.save(); g.translate(330, -690); g.scale(.385, .385); C.jetSide(g, { t, trail: 1, pilot: { face: { eye: 1.7, mouth: 'o' } } }); g.restore(); C.gripFingers(g, 250, -640, 1, '#fff'); } });
+  const B = (x, y, s, fn) => { g.save(); g.translate(x, y); g.scale(s, s); fn(g); g.restore(); };
+  B(200, 1450, .3, g => C.beast(g, { kind: 'bear', t, stand: 1, roar: 1 })); B(560, 1450, .3, g => C.beast(g, { kind: 'lion', t, run: .2 + t })); B(900, 1450, .3, g => C.beast(g, { kind: 'lion', t, crouch: 1, look: [.9, .2] }));
+  B(150, 1860, .3, g => C.eagle(g, { t, dive: 1, scream: 1 })); B(420, 1860, .3, g => C.eagle(g, { t, perch: 1, col: '#c6203a', dk: '#8a1228', head: '#c6203a' })); B(700, 1860, .3, g => C.dolphin(g, { t, bend: .35, face: { blink: 1 } })); B(950, 1860, .3, g => C.dolphin(g, { t, bend: -.35, face: { look: [.9, 0] } })); }
