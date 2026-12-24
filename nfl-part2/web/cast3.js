@@ -10,11 +10,12 @@ const SPEC = {
   panther: { fur: '#2b2f45', dk: '#1b1d2e', lt: '#4b526e', paw: 1, w: 68, scarf: '#2f9fe0' },
   ram: { fur: '#f1ead8', dk: '#cfc4a8', lt: '#d9b98a', leg: '#8a6a48', paw: 0, w: 60 },
   longhorn: { fur: '#a3482a', dk: '#7a3220', lt: '#f7ead2', paw: 0, w: 76 },
-  horse: { fur: '#9a5a30', dk: '#74401f', lt: '#f3d9b0', paw: 0, w: 58 },
+  colt: { fur: '#dde4f0', dk: '#b3bdd2', lt: '#ffffff', paw: 0, w: 58, mane: '#2456b8', mane2: '#4a7be0' },
+  horse: { mane: '#ff7a1f', mane2: '#ff9a4a', fur: '#9a5a30', dk: '#74401f', lt: '#f3d9b0', paw: 0, w: 58 },
 };
 const bone = (g, hx, hy, fx, fy, L, bend, w, col, o = 24) => { const dx = fx - hx, dy = fy - hy, D = clamp(Math.hypot(dx, dy), 30, 2 * L - 2), a = Math.atan2(dy, dx), q = Math.acos(D / (2 * L)) * bend, kx = hx + Math.cos(a - q) * L, ky = hy + Math.sin(a - q) * L, ex = hx + Math.cos(a) * D, ey = hy + Math.sin(a) * D; tube(g, [[hx, hy], [kx, ky], [ex, ey]], w, col, o); return [ex, ey, Math.atan2(ey - ky, ex - kx)]; };
 export function quad(g, o) {
-  const k = o.kind, S = SPEC[k], cat = S.paw, t = o.t || 0, sd = o.seed || 0, run = o.run, ph = (run || 0) * TAU, mv = run !== undefined, cr = o.crouch || 0, rear = o.rear || 0, buck = o.buck || 0, leap = o.leap || 0, horse = k === 'horse';
+  const k = o.kind === 'colt' ? 'horse' : o.kind, S = SPEC[o.kind], cat = S.paw, t = o.t || 0, sd = o.seed || 0, run = o.run, ph = (run || 0) * TAU, mv = run !== undefined, cr = o.crouch || 0, rear = o.rear || 0, buck = o.buck || 0, leap = o.leap || 0, horse = k === 'horse';
   const br = Math.sin(t * 2.8 + sd) * 6, lift = (mv ? Math.sin(ph * 2) * 24 - 14 : br) + cr * 120 - leap * 30, A = (mv ? Math.sin(ph + .5) * .1 : 0) - rear * .95 + buck * .8 + (o.pitch || 0), px = rear ? -190 : buck ? 200 : 0, py = -300 + lift, H = horse ? 390 : 300;
   const up = horse ? -90 : 0; const R = (x, y) => { const X = x - px, Y = y + up + lift - (py + up); return [px + X * Math.cos(A) - Y * Math.sin(A), py + up + X * Math.sin(A) + Y * Math.cos(A)]; };
   g.save(); const sq = o.squash || 0; g.scale(1 + sq * .3, 1 - sq * .3);
@@ -36,7 +37,7 @@ export function quad(g, o) {
   // tail
   inB(() => { const w = Math.sin(t * 5 + sd) * 50, tw = o.tail === 'puff' ? 1.7 : 1;
     if (cat) { const e = [-520 + (o.tail === 'tuck' ? 330 : 0), o.tail === 'tuck' ? -90 : -590 + w]; for (const [c, q] of [[INK, 70 * tw], [S.fur, 46 * tw]]) { g.beginPath(); g.moveTo(-270, -400); g.bezierCurveTo(-420, -340, -480, -440, ...e); g.strokeStyle = c; g.lineWidth = q; g.lineCap = 'round'; g.stroke(); } if (k !== 'panther') { circ(g, e[0], e[1], 25 * tw); g.fillStyle = INK; g.fill(); } }
-    else if (horse) { pth(g, [[-270, -430], [-420, -470, -520 + w * .4, -300], [-560, -180 + w, -470, -90 + w], [-440, -190, -400, -230], [-390, -120, -340, -110 + w * .5], [-340, -280, -250, -340]]); ink(g, '#ff7a1f', 13); }
+    else if (horse) { pth(g, [[-270, -430], [-420, -470, -520 + w * .4, -300], [-560, -180 + w, -470, -90 + w], [-440, -190, -400, -230], [-390, -120, -340, -110 + w * .5], [-340, -280, -250, -340]]); ink(g, S.mane, 13); }
     else if (k === 'longhorn') { tube(g, [[-280, -420], [-400, -420, -420 + w * .5, -190]], 18, S.fur, 20); ell(g, -422 + w * .5, -170, 28, 48); ink(g, '#3d2a26', 11); }
     else { circ(g, -290, -430, 58); ink(g, S.fur); } });
   leg(-190, 2.4, ld, 0); leg(195, 5.4, ld, 0);
@@ -50,13 +51,13 @@ export function quad(g, o) {
     if (k === 'ram') { g.strokeStyle = '#cfc4a8'; g.lineWidth = 11; for (let i = 0; i < 9; i++) { g.beginPath(); g.arc(-220 + (i % 5) * 100 + (i > 4) * 50, -460 + (i > 4) * 90, 34, .3, 3); g.stroke(); } }
     g.fillStyle = 'rgba(30,10,50,.17)'; g.fillRect(-500, -285, 1000, 200); g.restore(); B(); ink(g);
     const band = (c1, c2) => { pth(g, [[-90, -532], [70, -520], [78, -250], [-96, -240]]); ink(g, c1, 12); g.fillStyle = c2; g.fillRect(-88, -276, 160, 24); };
-    if (horse) band('#17305f', '#ff7a1f'); if (k === 'longhorn') band('#17305f', '#d8232f'); if (k === 'ram') band('#1f55c0', '#ffc531');
+    if (horse) band(S.mane === '#ff7a1f' ? '#17305f' : '#2456b8', S.mane === '#ff7a1f' ? '#ff7a1f' : '#fff'); if (k === 'longhorn') band('#17305f', '#d8232f'); if (k === 'ram') band('#1f55c0', '#ffc531');
     if (o.rider) { g.save(); g.translate(-20, -520); o.rider(g); g.restore(); }
   });
   leg(-165, 0, lg, 1); leg(225, 3, lg, 1);
   // head: keeps mostly upright, faces the lens
   const hp = R(cat ? 285 : horse ? 400 : 330, cat ? -600 : horse ? -900 : k === 'ram' ? -590 : -570), hl = o.hl || 0;
-  if (horse) { const n1 = R(130, -540), n2 = R(300, -400); const a = [hp[0] - 90, hp[1] - 20], b = [hp[0] + 60, hp[1] + 90]; pth(g, [n1, [lerp(n1[0], a[0], .4) - 30, lerp(n1[1], a[1], .5), ...a], b, [lerp(n2[0], b[0], .5) - 10, lerp(n2[1], b[1], .5), ...n2]]); ink(g, S.fur); const w = Math.sin(t * 9 + sd) * 16; for (let i = 0; i < 5; i++) { const q = i / 4, x = lerp(n1[0] + 10, a[0], q), y = lerp(n1[1], a[1] - 60, q); pth(g, [[x + 60, y - 30], [x - 60, y - 90 + w, x - 150, y + 10 + w], [x - 80, y + 40, x + 20, y + 56]]); ink(g, i % 2 ? '#ff9a4a' : '#ff7a1f', 12); } }
+  if (horse) { const n1 = R(130, -540), n2 = R(300, -400); const a = [hp[0] - 90, hp[1] - 20], b = [hp[0] + 60, hp[1] + 90]; pth(g, [n1, [lerp(n1[0], a[0], .4) - 30, lerp(n1[1], a[1], .5), ...a], b, [lerp(n2[0], b[0], .5) - 10, lerp(n2[1], b[1], .5), ...n2]]); ink(g, S.fur); const w = Math.sin(t * 9 + sd) * 16; for (let i = 0; i < 5; i++) { const q = i / 4, x = lerp(n1[0] + 10, a[0], q), y = lerp(n1[1], a[1] - 60, q); pth(g, [[x + 60, y - 30], [x - 60, y - 90 + w, x - 150, y + 10 + w], [x - 80, y + 40, x + 20, y + 56]]); ink(g, i % 2 ? S.mane2 : S.mane, 12); } }
   g.save(); g.translate(hp[0] + (o.hx || 0), hp[1] + hl); g.rotate((o.tilt || 0) + (mv ? Math.sin(ph * 2) * .05 : Math.sin(t * 2 + sd) * .025)); const hs = (o.hs || 1) * (1 + (o.roar || 0) * .08); g.scale(hs, hs); head(g, o, S, k, t); if (o.headOver) o.headOver(g); g.restore();
   if (o.over) o.over(g); g.restore();
 }
@@ -80,7 +81,7 @@ function head(g, o, S, k, t) {
     for (const d of [-1, 1]) { pth(g, [[d * 50, -150], [d * 66, -290, d * 116, -300], [d * 150, -230, d * 128, -120]]); ink(g, S.fur); pth(g, [[d * 78, -160], [d * 90, -240, d * 112, -252], [d * 124, -210, d * 112, -150]]); g.fillStyle = S.lt; g.fill(); }
     const H = () => pth(g, [[-140, -60], [-150, -190, 0, -190], [150, -190, 140, -60], [130, 60, 112, 150], [100, 260, 0, 262], [-100, 260, -112, 150], [-130, 60, -140, -60]]); H(); g.fillStyle = S.fur; g.fill(); g.save(); H(); g.clip(); g.fillStyle = S.lt; pth(g, [[-26, -150], [26, -150], [40, 100], [-40, 100]]); g.fill(); g.fillStyle = 'rgba(30,10,50,.13)'; g.fillRect(80, -200, 120, 500); g.restore(); H(); ink(g);
     g.save(); g.translate(yw, pt); ell(g, 0, 182, 122, 92); ink(g, S.lt, 12); for (const d of [-1, 1]) { ell(g, d * 52, 148, 20, 26, d * .3); g.fillStyle = INK; g.fill(); } if (o.steam) for (const d of [-1, 1]) for (let i = 0; i < 3; i++) { const q = ((t * 2 + i / 3) % 1 + 1) % 1; g.save(); g.globalAlpha *= 1 - q; circ(g, d * (70 + q * 240), 160 - q * 50, 24 + 46 * q); ink(g, '#fff', 8); g.restore(); } mouth(g, o.mouth || 'flat', 0, 218, 78, t); eyes(g, F, 0, -46, 76, 56, S.fur); g.restore();
-    const w = Math.sin(t * 9) * 12; pth(g, [[-60, -170], [-70, -260, 20 + w, -290], [30, -230, 74, -220 + w], [90, -120, 30, -100], [20, -160, -20, -110], [-70, -110, -60, -170]]); ink(g, '#ff7a1f', 12);
+    const w = Math.sin(t * 9) * 12; pth(g, [[-60, -170], [-70, -260, 20 + w, -290], [30, -230, 74, -220 + w], [90, -120, 30, -100], [20, -160, -20, -110], [-70, -110, -60, -170]]); ink(g, S.mane, 12);
   } else {
     const lh = k === 'longhorn'; if (lh) for (const d of [-1, 1]) { pth(g, [[d * 110, -150], [d * 300, -110, d * 430, -190], [d * 530, -250, d * 560, -400], [d * 640, -190, d * 470, -90], [d * 300, -20, d * 116, -70]]); ink(g, '#fff3d8', 15); pth(g, [[d * 520, -262], [d * 556, -330, d * 560, -400], [d * 596, -300, d * 566, -200]]); g.fillStyle = '#5a4038'; g.fill(); pth(g, [[d * 130, -70], [d * 250, -60, d * 270, 10], [d * 190, 40, d * 126, 0]]); ink(g, S.fur); }
     else for (const d of [-1, 1]) { pth(g, [[d * 110, -30], [d * 210, -20, d * 240, 30], [d * 180, 56, d * 110, 30]]); ink(g, S.lt); }

@@ -7,7 +7,7 @@ import * as Q from './cast3.js';
 import * as F from './fx.js';
 import * as T from './text.js';
 const { actor: A, proj } = E, K = C.CAST;
-export const DUR = 74;
+export const DUR = 77.6;
 const TEAMS = ['#1546b5,#d8232f', '#19b5b5,#ff8a2a', '#17305f,#d8232f', '#17734b,#ffffff', '#4a2d91,#241f2b', '#ff7a1f,#241f2b', '#5b3a24,#ff7a1f', '#241f2b,#ffc531', '#17305f,#ffffff', '#2456b8,#ffffff', '#0f6a74,#d9a53a', '#4f9be0,#d8232f', '#ff7a1f,#17305f', '#d8232f,#ffc531', '#241f2b,#c3cbd8', '#3fa3ea,#ffd23f', '#1d2f5e,#c3cbd8', '#1546b5,#e23140', '#0f6a57,#c3cbd8', '#6e1f2b,#ffc531', '#1e2c4f,#e8712b', '#3f8fd6,#c3cbd8', '#1f5a3a,#ffc531', '#5a2d91,#ffc531', '#d8232f,#241f2b', '#2f8fd0,#241f2b', '#241f2b,#d9b25f', '#c6202c,#4a3f3a', '#a3203f,#ffffff', '#1f55c0,#ffc531', '#c92a2a,#c9a86a', '#17305f,#6ad04a'].map(s => s.split(','));
 const mixP = (...k) => k.map(i => TEAMS[i]).flat().concat('#fff');
 const ALL = [mixP(0, 1, 4, 13, 22), mixP(5, 9, 16, 18, 28), mixP(11, 13, 23, 29, 31)];
@@ -77,6 +77,30 @@ const flung = (t, t0, x0, z0, vx, vy, vz, h, fn, sp = 9, y0 = .4) => { const u =
 const lasso = (g, t, x0, y0, x1, y1, r) => { for (const [c, w] of [['#33183a', 26], ['#e2c07a', 13]]) { g.strokeStyle = c; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo((x0 + x1) / 2, Math.max(y0, y1) + 90 + Math.sin(t * 8) * 30, x1, y1); g.stroke(); C.ell(g, x1, y1 - r * .3, r, r * .42, Math.sin(t * 9) * .2); g.stroke(); } };
 // something enormous, only its outline and its eyes. a: opacity, k: how far the eyes are lit
 const lurker = (g, t, x, y, a, k, o = {}) => far(g, x, y, 125, 88, g => { g.save(); g.globalAlpha = a; g.filter = 'brightness(.09)'; D.titan(g, { t, ...o }); g.restore(); if (k > .02) { g.save(); g.shadowColor = '#4df3ff'; g.shadowBlur = 60; g.fillStyle = '#8ffaff'; g.globalAlpha = Math.min(1, a * 1.6) * k; for (const d of [-1, 1]) { C.ell(g, d * 77 + (o.look || [0])[0] * 14, -986, 44, 34 * k); g.fill(); } g.restore(); } });
+
+// ---------- who is who: one small cast member per knocked-out team ----------
+const bird = (t, col, dk, head, o = {}) => g => C.eagle(g, { t, col, dk, head, rate: 22, eye: 1.6, brow: -1, look: [0, 0], scream: 1, ...o });
+const MAN = (t, k, over, o = {}) => H_(k, { t, ...over, armsTop: true, hl: [-290, -700 + 60 * Math.sin(t * 25)], hr: [290, -700 - 60 * Math.sin(t * 25)], cl: 0, cr: 0, fl: [-60, 50], fr: [60, 80], face: { eye: 1.7, look: [0, 0], brow: -1, mouth: 'shout' }, ...o });
+const REP = {
+  SEAHAWKS: (t, o) => bird(t, '#17606f', '#0d3a48', '#9fb4bd', o), CARDINALS: (t, o) => bird(t, '#d0203c', '#94122a', '#e2304a', o), FALCONS: (t, o) => bird(t, '#3a2b3c', '#1f1824', '#a3182a', o), EAGLES: (t, o) => bird(t, '#0f6a57', '#0a4a40', '#f8f9fd', o),
+  PATRIOTS: (t, o) => MAN(t, 'giant', { hat: 'cowboy', hatCol: '#17305f', hatBand: '#d8232f', top: '#17305f', top2: '#d8232f', num: null, pants: '#c3cbd8', glove: null }, o), '49ERS': (t, o) => MAN(t, 'miner', {}, o), BUCS: (t, o) => MAN(t, 'pirate', {}, o),
+  BROWNS: (t, o) => MAN(t, 'steel', { skin: '#e2ab7c', top: '#5b3a24', top2: '#ff7a1f', pants: '#5b3a24', sock: '#ff7a1f', hatCol: '#ff7a1f' }, o), STEELERS: (t, o) => MAN(t, 'steel', {}, o), COWBOYS: (t, o) => MAN(t, 'cowboy', {}, o), VIKINGS: (t, o) => MAN(t, 'viking', {}, o), CHARGERS: (t, o) => MAN(t, 'charger', {}, o),
+  PACKERS: (t, o) => MAN(t, 'steel', { skin: '#f0c096', top: '#1f5a3a', top2: '#ffc531', pants: '#ffc531', sock: '#1f5a3a', hatCol: '#1f7a4a' }, o), CHIEFS: (t, o) => MAN(t, 'steel', { skin: '#eab88c', top: '#c92a2a', top2: '#ffc531', pants: '#fff', sock: '#c92a2a', hatCol: '#c92a2a' }, o), COMMANDERS: (t, o) => MAN(t, 'safari', { top: '#6e1f2b', top2: '#ffc531', pants: '#6e1f2b' }, o),
+  BEARS: (t, o = {}) => g => C.beast(g, { kind: 'bear', t, eye: 1.6, brow: -1, roar: .5, look: [0, 0], run: t * 3, ...o }), LIONS: (t, o = {}) => g => C.beast(g, { kind: 'lion', t, eye: 1.6, brow: -1, roar: .5, look: [0, 0], run: t * 3, ...o }),
+  BRONCOS: (t, o = {}) => g => Q.quad(g, { kind: 'horse', t, eye: 1.7, brow: -1, look: [0, 0], mouth: 'shout', run: t * 3, ...o }), COLTS: (t, o = {}) => g => Q.quad(g, { kind: 'colt', t, eye: 1.7, brow: -1, look: [0, 0], mouth: 'shout', ...o }), BILLS: (t, o = {}) => g => C.buffalo(g, { t, eye: 1.6, brow: -1, look: [0, 0], mouth: 'shout', run: t * 3, ...o }),
+};
+// the banner of an entire city
+const banner = (g, t) => { const w = i => Math.sin(t * 5 - i * .7) * 46, N = 14, L = 4200; for (const d of [-1, 1]) { C.rr(g, d * L / 2 - 28, -1500, 56, 1500, 16); C.ink(g, '#c3cbd8', 14); C.circ(g, d * L / 2, -1520, 52); C.ink(g, '#ffd23f', 12); }
+  const Pp = () => { g.beginPath(); for (let i = 0; i <= N; i++) g.lineTo(-L / 2 + L * i / N, -1460 + w(i)); for (let i = N; i >= 0; i--) g.lineTo(-L / 2 + L * i / N, -520 + w(i)); g.closePath(); }; Pp(); g.fillStyle = '#1546b5'; g.fill(); g.save(); g.clip(); g.fillStyle = '#d8232f'; for (const y of [-1460, -640]) { g.beginPath(); for (let i = 0; i <= N; i++) g.lineTo(-L / 2 + L * i / N, y + w(i)); for (let i = N; i >= 0; i--) g.lineTo(-L / 2 + L * i / N, y + 120 + w(i)); g.fill(); } g.restore(); Pp(); C.ink(g, null, 26);
+  g.save(); g.font = '800 620px OS'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; const S0 = 'BILLS MAFIA', tw = g.measureText(S0).width, k = 3700 / tw; let x = -1850; for (const ch of S0) { const cw = g.measureText(ch).width * k; g.save(); g.translate(x + cw / 2, -975 + w((x + cw / 2 + L / 2) / L * N)); g.scale(k, 1); g.fillText(ch, 0, 0); g.restore(); x += cw; } g.restore(); };
+const headband = g => { g.save(); C.pth(g, [[-178, -130], [0, -176, 178, -130], [184, -66], [0, -112, -184, -66]]); C.ink(g, '#d8232f', 13); C.pth(g, [[172, -120], [270, -170], [262, -100], [280, -40], [176, -84]]); C.ink(g, '#1546b5', 12); g.restore(); };
+// dinner service on a white folding table
+const ftable = (g, t, k = 0) => {   // folding table seen from slightly above: white top, grey legs, snaps in the middle
+  for (const d of [-1, 1]) { g.save(); g.translate(d * (330 + k * 330), k * 6); g.rotate(d * k * 1.05); for (const q of [-1, 1]) D.tube(g, [[q * 62, -430 + k * 180], [q * -46, -8]], 24, '#7f8aa3', 16); D.tube(g, [[-46, -150], [46, -150]], 16, '#7f8aa3', 12); g.restore(); }
+  for (const d of [-1, 1]) { g.save(); g.translate(d * (480 + 190 * k), -430 + 40 * k + (k > 0 ? Math.sin(t * 40) * 6 * (1 - k) : 0)); g.rotate(d * k * -.7); g.scale(d, 1); C.pth(g, [[-484, 0], [0, 0], [-46, -96], [-484, -96]]); C.ink(g, '#ffffff', 16); C.pth(g, [[-484, 0], [0, 0], [0, 42], [-484, 42]]); C.ink(g, '#cfd6e6', 16); if (k > 0) { C.pth(g, [[-490, -100], [-440, -70], [-500, -44], [-446, -14], [-500, 14], [-456, 46], [-540, 46], [-540, -100]]); C.ink(g, '#e0a45c', 11); } g.restore(); }
+};
+const dinner = (g, t, k = 0) => { ftable(g, t, k); if (!k) for (const x of [-290, 0, 290]) { C.ell(g, x, -478, 104, 30); C.ink(g, '#e9f0ff', 11); C.ell(g, x, -480, 58, 15); C.ink(g, '#b9c8e4', 6); } };
+const shards = (g, t, t0, p, s = 1) => { const u = t - t0; if (u < 0 || u > 1.5) return; for (let i = 0; i < 9; i++) { const a = -Math.PI * (.08 + .84 * hash1(i, 41)), v = (700 + 900 * hash1(i, 42)) * s, x = p.x + Math.cos(a) * v * u, y = p.y + Math.sin(a) * v * u + 1250 * u * u; g.save(); g.translate(x, y); g.rotate(u * 11 * (hash1(i, 43) - .5) * 2 + i); const z = (.7 + .9 * hash1(i, 44)) * s; g.scale(z, z); if (i % 5 === 4) { C.rr(g, -90, -9, 180, 18, 8); C.ink(g, '#8f99ae', 9); } else { C.pth(g, [[-70, -20], [50, -34], [84, -6], [40, 10], [66, 30], [-60, 26], [-84, 4]]); C.ink(g, '#f7f4ec', 11); C.pth(g, [[50, -34], [84, -6], [40, 10], [66, 30], [46, 28], [22, 8], [58, -8]]); C.ink(g, '#d9a566', 6); } g.restore(); } };
 export function build(tl) {
   const nrm = w => w.replace(/[^A-Za-z']/g, '').toLowerCase();
   const find = (w, n) => { let c = 0; for (const x of tl.words) if (nrm(x.w) === w.toLowerCase() && ++c === n) return x; throw new Error('word ' + w + n); };
@@ -84,8 +108,8 @@ export function build(tl) {
   const S = []; const scene = (t0, draw, over) => S.push({ t0, draw, over: over || (() => {}) });
   const hitB = s('Buffalo', 2);
   // ================= HOOK =================
-  const cA2 = 1.45, cA3 = 2.3, foot0 = 2.78, cA4 = 3.62, cB1 = s('Bengals') - .16;
-  const HEAD = (g, t) => { T.pill(g, t, -1, cB1 - .16, '32 NFL TEAMS.', 262, 100, '#fff', '#0d0f16', -.012); T.pill(g, t, -1, cB1 - .16, 'ONLY ONE SURVIVES.', 408, 100, '#dc2430', '#fff', .01); T.badge(g, t, cB1 - .16, 'PART 2', 748, 526); };
+  const cA2 = 1.32, cA3 = 1.98, foot0 = 2.3, cA3b = 2.55, cA4 = 3.42, cB1 = s('Bengals') - .16;
+  const HEAD = (g, t) => { T.pill(g, t, -1, cB1 - .16, '32 NFL TEAMS.', 262, 100, '#fff', '#0d0f16', -.012); T.pill(g, t, -1, cB1 - .16, 'ONLY ONE SURVIVES.', 408, 100, '#dc2430', '#fff', .01); T.badge(g, t, cB1 - .16, 'PART 2', 742, 532, 1.3); };
   // frame one AND the last half second: a tiger in mid-air, a buffalo that is not slowing down. t may be negative
   const hook = (g, t) => {
     const u = range(t, -.5, cA2), k = E.camAt([[-.5, key([-.5, .85, .9], [0, 2.45, 7], 1420, .08)], [cA2, key([.35, .8, 1.5], [.1, 2.3, 7], 1450, -.05)]], t);
@@ -108,12 +132,20 @@ export function build(tl) {
     const p = scr(-.3, 0, 8); for (let i = 0; i < 4; i++) F.dust(g, t, cA2 + i * .22, p.x, p.y, 160, 8, '#d9c2a8', .5);
   }, HEAD);
   scene(cA3, (g, t) => {       // something lands. nobody says what.
-    const u = t - foot0, dn = easeIn(range(t, cA3 - .1, foot0)), k = E.camAt([[cA3, key([-1.6, .9, 1.5], [.2, 5.2, 30], 1250, .05)], [cA4, key([-1.0, .9, 3.4], [.4, 4.8, 30], 1300, -.03)]], t);
+    const u = t - foot0, dn = easeIn(range(t, cA3 - .1, foot0)), k = E.camAt([[cA3, key([-1.6, .9, 1.5], [.2, 5.2, 30], 1250, .05)], [cA3b, key([-1.0, .9, 3.4], [.4, 4.8, 30], 1300, -.03)]], t);
     world(g, t, k, { light: 'titan', st: { ex: .02, still: true, ribbon: '? ? ?' }, wind: .9, sh: shake(t, [[foot0, 120, .8]]) }, () => {
       A(5.0, 31, 24, g => { g.translate(0, -(1 - dn) * 1000); Q.foot(g, 1.4); }, { sh: .12 + .16 * dn });
       A(-3.3 - Math.max(0, u) * .5, 28, 6.6, H_('giant', { t, seed: 6, armsTop: true, hl: u > 0 ? [-230, -800] : [-215, -300], hr: u > 0 ? [230, -800] : [215, -300], cl: 0, cr: 0, yaw: .6, tilt: u > 0 ? -.12 : 0, crouch: u > 0 ? .8 : 0, face: { eye: 1.7, look: [.7, -.95], brow: -1, mouth: u > 0 ? 'shout' : 'wob', sweat: true } }), { y: u > 0 ? Math.abs(Math.sin(u * 11)) * 1.5 * Math.exp(-u * 4) : 0, sh: .24 });
     });
     const p = scr(5, 0, 30); for (const q of [-1, 0, 1]) F.dust(g, t, foot0, p.x + q * 210, p.y, 340, 9, '#d8d4c4', .8); F.kickGrass(g, t, foot0, p.x, p.y, 1.7, 30); F.flash(g, u > 0 ? .4 * Math.exp(-u * 12) : 0);
+  }, HEAD);
+  scene(cA3b, (g, t) => {      // half a second of something enormous. no outcome, no details
+    const u = t - cA3b, k = E.camAt([[cA3b, key([-1, 1.0, 2], [0, 38.5, 46], 950, .05)], [cA4, key([.5, 1.0, -11], [0, 39, 46], 1130, -.03)]], t), on = clamp(u / .16), lt = Math.max(Math.exp(-Math.abs(u - .1) * 9), Math.exp(-Math.abs(u - .55) * 11));
+    world(g, t, k, { light: 'titan', st: { ex: .02, still: true, ribbon: '? ? ?' }, wind: 1, sh: shake(t, [[cA3b + .08, 90, .6]]), sky: g => { storm(g, t, 1); if (lt > .35) { F.bolt(g, 190, -60, 300, 800, Math.floor(t * 18), 22, 3); F.bolt(g, 930, -60, 830, 760, Math.floor(t * 18) + 5, 20, 3); } } }, () => {
+      A(0, 46, 47, g => { g.save(); g.filter = `brightness(${.2 + .5 * lt})`; D.titan(g, { t, hl: [-450, -430], hr: [450, -430], cl: 1, cr: 1, look: [0, .8], brow: 1.3, mouth: 'flat' }); g.restore(); g.save(); g.shadowColor = '#4df3ff'; g.shadowBlur = 70; g.fillStyle = '#9ffcff'; for (const d of [-1, 1]) { C.ell(g, d * 77, -986, 50, 34 * on); g.fill(); } g.restore(); }, { sh: .3 });
+      for (const [i, x] of [[0, 0], [1, -6.5], [2, 6.5]]) A(x, 38, 10.5, H_(i === 1 ? 'giant2' : 'giant', { t, seed: i * 3, pit: -1, crouch: .5, armsTop: true, hl: [-200, -790], hr: [200, -790], cl: 0, cr: 0, face: { eye: 1.7, look: [0, -.95], brow: -1, mouth: 'shout', sweat: true } }), { sh: .24, y: Math.sin(t * 44 + i) * .08 });
+      for (let i = 0; i < 5; i++) A((i - 2) * 3.2, 30, 2.1, H_(['worker', 'cowboy', 'viking'][i % 3], { t, seed: i, run: t * 3, dir: i % 2 ? 1 : -1, armsTop: true, hl: [-150, -820], hr: [150, -820], cl: 0, cr: 0, face: { eye: 1.7, look: [0, -.5], brow: -1, mouth: 'shout' } }), { sh: .24 });
+    }); F.flash(g, .4 * Math.exp(-u * 12), '#c8f6ff');
   }, HEAD);
   scene(cA4, (g, t) => {       // the new arrivals, straight at the lens
     const u = t - cA4, k = E.camAt([[cA4, key([.4, .8, 1.2], [0, 2.1, 9], 1500, .05)], [cB1, key([-.3, .9, -.8], [0, 2.0, 9], 1500, -.03)]], t), z = q => q - 1.4 - u * 4.6, r = t * 2.7;
@@ -128,7 +160,7 @@ export function build(tl) {
   }, HEAD);
 
   // ================= 1 — BENGALS v ONE BUFFALO =================
-  const cB2 = s('one') + .12, cB3 = s('think') - .16, tUn = s('Unfortunately') - .1, cB4 = hitB - .12, rise = s('entire') - .25, cB5 = s('Mafia') - .22, launch = s('Mafia') + .34, cB6 = launch + 1.0, slam = cB6 + .62, cC1 = s('Raiders') - .2;
+  const cB2 = s('one') + .12, cB3 = s('think') - .16, tUn = s('Unfortunately') - .1, tSk = e('Unfortunately') + .22, cB4 = hitB - .12, rise = s('entire') - .25, cB5 = s('Mafia') - .22, launch = s('Mafia') + .34, cB6 = launch + 1.2, slam = cB6 + .98, slo = slam - .4, cB7 = slam + .66, cC1 = s('Raiders') - .2;
   scene(cB1, (g, t) => {       // three heads in the tall grass
     const u = t - cB1, k = E.camAt([[cB1, key([-.6, 1.05, 2.5], [0, 1.35, 7], 1500, -.04)], [cB2, key([.2, 1.0, 3.2], [0, 1.3, 7], 1560, .02)]], t);
     world(g, t, k, { light: 'gold', st: { ex: .4, pal: [mixP(5)], ribbon: 'SHHH... HUNTING' } }, () => {
@@ -142,16 +174,23 @@ export function build(tl) {
     g.save(); g.translate(j[0], j[1]); g.beginPath(); g.rect(-400, -400, W + 800, H + 800); g.arc(W / 2 - 40, 900, 455, 0, TAU); g.fillStyle = '#07060f'; g.fill('evenodd'); g.beginPath(); g.arc(W / 2 - 40, 900, 455, 0, TAU); g.strokeStyle = '#5b3b2a'; g.lineWidth = 34; g.stroke(); g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 8; g.beginPath(); g.arc(W / 2 - 40, 900, 420, 3.5, 4.4); g.stroke(); g.globalCompositeOperation = 'source-over'; g.restore();
     g.save(); g.translate(W / 2 - 40 + j[0], 900 + j[1]); g.strokeStyle = '#ff4b55'; g.lineWidth = 9; const q = 210 + 14 * Math.sin(t * 14); for (let i = 0; i < 4; i++) { g.rotate(Math.PI / 2); g.beginPath(); g.moveTo(q - 90, -q); g.lineTo(q, -q); g.lineTo(q, -q + 90); g.stroke(); } g.restore();
   }, (g, t) => T.pill(g, t, cB2 + .06, cB3, 'STEAK: 2,000 LBS', 470, 74, '#d8232f', '#fff', -.01));
-  const circle3 = (t, i, sp = .5) => { const a = i / 3 * TAU + t * sp + 1.1; return [Math.cos(a) * 2.15, 9.2 + Math.sin(a) * 1.5, -Math.sin(a) * Math.sign(sp)]; };
+  const circle3 = (t, i, sp = .5) => { const a = i / 3 * TAU + t * sp + 1.1; return [Math.cos(a) * 2.2, 9.7 + Math.sin(a) * 1.5, -Math.sin(a) * Math.sign(sp)]; };
   scene(cB3, (g, t) => {       // surrounded. unbothered.
     const k = E.camAt([[cB3, key([-.9, 1.1, .6], [0, 1.65, 9.2], 1420, .05)], [tUn, key([.8, 1.2, 1.2], [0, 1.6, 9.2], 1480, -.04)]], t);
-    world(g, t, k, { light: 'day', st: { ex: .5, pal: [mixP(5)], ribbon: 'DINNER IS SERVED' } }, () => {
-      A(-.25, 9.2, 2.9, g => C.buffalo(g, { t, run: 0, calm: 1, chew: 1, eye: 1, squint: .5, brow: -.05, look: [Math.sin(t * .8) * .2, .05] }), { sh: .42 });
+    world(g, t, k, { light: 'day', st: { ex: .5, pal: [mixP(5)], ribbon: 'DINNER FOR THREE' } }, () => {
+      A(-.25, 9.2, 2.9, g => C.buffalo(g, { t, run: 0, calm: 1, chew: 1, eye: 1, squint: .5, brow: -.05, look: [Math.sin(t * .8) * .2, .05] }), { sh: .42 }); A(-.1, 7.15, 1.95, g => dinner(g, t), { sh: .5 });
       for (let i = 0; i < 3; i++) { const [x, z, d] = circle3(t, i, .62); QA(t, x, z, 1.95, { kind: 'tiger', run: t * 1.05 + i * .33, seed: i * 2, look: [x * d > 0 ? -.7 : .7, -.2], brow: 1, mouth: 'grin', lick: i !== 1, headOver: Q.bib, over: i === 0 ? undefined : undefined }, { flip: d < 0 }); }
     });
   }, (g, t) => { const [x, z] = circle3(t, t < 8 ? 0 : 0, .62), p = scr(x, 1.5, z); T.bubble(g, t, cB3 + .3, tUn - .06, 'TABLE FOR 3?', 485, 560, p.x, p.y - 40, 92); });
-  scene(tUn, (g, t) => {       // the smile leaves first
-    const w = tUn + .52, sk = t > w - .12, q = smooth(range(t, w, w + .35)), k = E.camAt([[tUn, key([.3, 1.35, 3.0], [.05, 1.42, 7], 1600, .03)], [w, key([.1, 1.35, 3.3], [.05, 1.42, 7], 1650, 0)], [cB4, key([0, 1.4, 4.0], [.05, 1.42, 7], 1620, -.03)]], t);
+  scene(tUn, (g, t) => {       // he has seen the table. he knows what tables are for.
+    const q = smooth(range(t, tUn + .38, tUn + 1.0)), lk = t < tUn + .1 ? 0 : 1, k = E.camAt([[tUn, key([-.35, 1.35, 3.1], [-.1, 1.5, 8], 1500, .03)], [tSk, key([-.1, 1.4, 4.3], [.12, 1.62, 8], 1560, -.03)]], t);
+    world(g, t, k, { light: LT('day', 'gold', q * .6), crowdT: tUn, wind: .05, st: { ex: .02, still: true, pal: [mixP(5, 0)], ribbon: '. . .' } }, () => {
+      A(-.35, 8, 2.9, g => C.buffalo(g, { t, run: 0, calm: 1, chew: t < tUn + .3 ? 1 : 0, eye: 1.05, squint: lerp(.5, .32, q), brow: lerp(-.1, .75, q), look: t < tUn + .62 ? [.55 * lk, .85 * lk] : [0, 0], mouth: q > .55 ? 'grin' : q > .1 ? 'smirk' : 'flat' }), { sh: .42 });
+      A(1.15, 6.6, 1.5, g => dinner(g, t), { sh: .5 });
+    }); if (q > .9) { const p = scr(.62, 1.62, 7.6), z = 46 * Math.sin(clamp((t - tUn - .95) / .3) * Math.PI); if (z > 1) { g.save(); g.translate(p.x, p.y); C.pth(g, [[0, -z], [z * .2, -z * .2], [z, 0], [z * .2, z * .2], [0, z], [-z * .2, z * .2], [-z, 0], [-z * .2, -z * .2]]); C.ink(g, '#fff', 7); g.restore(); } }
+  });
+  scene(tSk, (g, t) => {       // the smile leaves first
+    const w = tSk + .1, sk = t > w - .12, q = smooth(range(t, w, w + .35)), k = E.camAt([[tSk, key([.3, 1.35, 3.0], [.05, 1.42, 7], 1600, .03)], [w, key([.1, 1.35, 3.3], [.05, 1.42, 7], 1650, 0)], [cB4, key([0, 1.4, 4.0], [.05, 1.42, 7], 1620, -.03)]], t);
     world(g, t, k, { light: LT('day', 'hush', q * .8), st: { ex: .1, still: sk, pal: [mixP(5)], ribbon: 'UH OH' }, sh: { sx: sk ? wob(t, 1, 22) * 12 : 0, sy: sk ? wob(t, 2, 26) * 20 : 0, r: 0 } }, () => {
       const p = P(t, [[-1, { eye: 1, look: [.2, .1], brow: .9, tilt: 0 }], [w, { eye: 1.55, look: [0, -.55], brow: -.9, tilt: .05 }, .18], [w + .42, { eye: 1.7, look: [0, -.8], brow: -1, tilt: -.04 }, .16]], .2);
       QA(t, -.58, 7, 2.05, { kind: 'tiger', seed: 0, ...p, mouth: q > .4 ? 'wob' : 'grin', lick: q < .2, sweat: q > .6, headOver: Q.bib, tail: 'tuck', over: g => { g.save(); g.translate(-40, -300 + (sk ? Math.sin(t * 60) * 8 : 0)); g.restore(); } }, { sh: .3 });
@@ -159,46 +198,62 @@ export function build(tl) {
     });
     if (sk) for (let i = 0; i < 14; i++) { const j = ((t * 3.1 + hash1(i, 1)) % 1), x = 60 + 960 * hash1(i, 2); g.save(); g.translate(x, 1560 - 130 * Math.sin(j * Math.PI)); g.rotate(j * 4 + i); C.rr(g, -14, -11, 28, 22, 6); C.ink(g, '#8a6a48', 6); g.restore(); }
   });
-  const buf = [0, 1, 2, 3, 4, 5].map(q => g => D.sprite('bf' + q, g => C.buffalo(g, { t: q * .11, run: q / 6 }), .42, 1300, 1150, 60)(g)), bfr = (t, i) => buf[Math.floor(((t * 3.1 + hash1(i, 3)) % 1 + 1) % 1 * 6)];
+  const bufs = [0, 1, 2].map(v => [0, 1, 2, 3, 4, 5].map(q => g => D.sprite('bf' + v + q, g => C.buffalo(g, { t: q * .11, run: q / 6, headOver: v ? headband : undefined }), .42, 1300, 1150, 60)(g))), bfr = (t, i) => bufs[i % 3 ? 1 : 0][Math.floor(((t * 3.1 + hash1(i, 3)) % 1 + 1) % 1 * 6)];
   scene(cB4, (g, t) => {       // he brought friends
-    const r = smooth(range(t, cB4 + .25, cB5 - .1)), k = E.camAt([[cB4, key([0, 1.5, 1.6], [0, 1.9, 10], 1500, .02)], [cB4 + .35, key([0, 1.8, 1.0], [0, 2.1, 10], 1480, 0)], [cB5, key([0, 6.2, -5.5], [0, 2.6, 22], 1180, -.03)]], t);
+    const r = smooth(range(t, cB4 + .25, cB5 - .1)), k = E.camAt([[cB4, key([0, 1.5, 1.6], [0, 1.3, 10], 1500, .02)], [cB4 + .35, key([0, 1.8, 1.0], [0, 1.6, 10], 1480, 0)], [cB5, key([0, 5.4, -3.8], [0, 3.7, 21], 1240, -.03)]], t);
     world(g, t, k, { light: 'day', st: { ex: r, pal: [mixP(0)], ribbon: 'BUFFALO. ALL OF IT.' }, sh: { sx: wob(t, 1, 20) * 14 * r, sy: wob(t, 2, 24) * 20 * r, r: 0 } }, () => {
       A(-.3, 10, 2.9, g => C.buffalo(g, { t, run: 0, calm: r < .5, chew: r < .3, eye: 1.05, squint: lerp(.5, .2, r), brow: lerp(0, 1.2, r), look: [0, .1], mouth: 'smirk' }), { sh: .42 });
       for (let i = 0; i < 230; i++) { const row = Math.floor(i / 17), z = 15 + row * 2.75, c = (i % 17) - 8, x = c * (2.5 + row * .12) + (row % 2) * 1.2, ap = range(t, cB4 + .15 + row * .045, cB4 + .5 + row * .045); if (ap <= 0) continue; A(x, z, 2.75, bfr(t * (.5 + .5 * r), i), { y: Math.abs(Math.sin(t * 11 + i)) * .3 * r - (1 - backOut(ap, 1.4)) * 2.6, sh: ap > .8 ? .34 : 0, flip: c > 0 }); }
-      for (const [x, z] of [[-6, 17], [6, 17], [-11, 26], [11, 26], [0, 30]]) A(x, z, 4.6, g => C.flag(g, '#1546b5', '#e23140', t, x), { sh: .06 });
+      { const up = backOut(range(t, cB4 + .55, cB4 + .95), 1.3); if (up > .01) A(0, 21, 3.0, g => { for (const d of [-1, 1]) { g.save(); g.translate(d * 2100, 0); C.buffalo(g, { t, run: 0, calm: 0, eye: 1, brow: 1.2, look: [0, 0], headOver: headband }); g.restore(); } g.translate(0, -700); banner(g, t); }, { y: (1 - up) * -6, sh: 0 }); } for (const [x, z] of [[-9, 17], [9, 17], [-13, 26], [13, 26]]) A(x, z, 4.6, g => C.flag(g, '#1546b5', '#e23140', t, x), { sh: .06 });
       for (let i = 0; i < 3; i++) QA(t, [-2.7, 0, 1.6][i] - .5, 5.2 - (i === 1 ? .4 : 0), 1.7, { kind: 'tiger', seed: i, eye: 1.7, look: [0, -.9], brow: -1, mouth: 'wob', sweat: 1, tail: 'puff' });
     });
     for (let i = 0; i < 10; i++) { const p = scr((i - 4.5) * 3, 0, 15 + (i % 3) * 5); F.dust(g, t, cB4 + .3 + i * .1, p.x, p.y, 120, 7, '#e2d2b4', .7); }
   });
   scene(cB5, (g, t) => {       // run.
-    const u = t - launch, k = E.camAt([[cB5, key([-1.2, 1.0, .8], [0, 2.0, 9], 1320, .06)], [launch, key([-.2, 1.0, -.6], [0, 2.2, 9], 1300, -.02)], [cB6, key([.8, .9, -2.2], [0, 3.4, 9], 1250, -.05)]], t), zb = q => q - (t - cB5) * 7.5;
+    const u = t - launch, k = E.camAt([[cB5, key([-1.2, 1.0, .8], [0, 2.0, 9], 1320, .06)], [launch, key([-.2, 1.0, -.6], [0, 2.2, 9], 1300, -.02)], [launch + .8, key([.6, .95, -2.2], [0, 3.6, 9], 1250, -.05)], [cB6, key([.9, 1.0, -2.6], [0, 3.3, 9], 1250, -.03)]], t), zb = q => q - (t - cB5) * 7.5;
     world(g, t, k, { light: 'day', st: { ex: 1, pal: [mixP(0)], ribbon: 'BILLS MAFIA' }, wind: 1.6, sh: { sx: wob(t, 1, 20) * 20, sy: wob(t, 2, 24) * 26, r: wob(t, 5, 9) * .008 } }, () => {
-      for (let i = 0; i < 64; i++) { let z = zb(13 + 34 * hash1(i, 31)); const x = (hash1(i, 32) - .5) * 17; if (z < 1.4) z += 34; A(x, z, 2.8 + .4 * hash1(i, 34), bfr(t, i), { y: Math.abs(Math.sin(t * 13 + i)) * .35, sh: .36, flip: x > 0 }); }
+      for (let i = 0; i < 64; i++) { let z = zb(13 + 34 * hash1(i, 31)); const x = (hash1(i, 32) - .5) * 17; while (z < 1.4) z += 34; A(x, z, 2.8 + .4 * hash1(i, 34), bfr(t, i), { y: Math.abs(Math.sin(t * 13 + i)) * .35, sh: .36, flip: x > 0 }); }
+      A(0, 27, 3.4, g => { g.translate(0, -900); banner(g, t); }, { sh: 0 });
       const pn = { eye: 1.7, look: [0, 0], brow: -1, mouth: 'shout', sweat: 1, tail: 'puff' };
       if (u < 0) for (let i = 0; i < 3; i++) QA(t, [-1.7, 1.1, -.35][i] - .4, [7.4, 7.6, 6.4][i] - (t - cB5) * 1.2, 1.95, { kind: 'tiger', seed: i, run: t * 4 + i * .3, ...pn }, { flip: i === 1 });
       const TG = o => g => Q.quad(g, { kind: 'tiger', t, fl4: 1, ...pn, ...o });
       flung(t, launch, -.5, 6, -1.5, 8.6, -1.0, 1.95, TG({ headOver: Q.bib }), 7); flung(t, launch + .07, .6, 6.4, 1.9, 9.6, -.4, 1.95, TG({ seed: 2 }), -8); flung(t, launch + .14, -1.4, 6.2, .6, 7.4, 2.4, 1.95, TG({ seed: 4 }), 10);
-      flung(t, launch + .2, 2.4, 9, -1.2, 9, -1.5, 1.8, g => C.dolphin(g, { t, face: { open: 1, look: [0, 0] } }), 8); flung(t, launch + .3, -3, 10, 1.6, 10, -1, 2.2, H_('giant', { t, hat: 'cowboy', hatCol: '#17305f', hatBand: '#d8232f', top: '#17305f', top2: '#d8232f', num: null, pants: '#c3cbd8', glove: null, armsTop: true, hl: [-290, -700], hr: [290, -700], cl: 0, cr: 0, face: { eye: 1.6, mouth: 'shout', brow: -1 } }), -9); flung(t, launch + .26, 3.6, 12, -2.6, 10, 0, 2.0, g => { g.translate(0, -300); C.jetSide(g, { t, trail: 1, pilot: { face: { eye: 1.7, mouth: 'o' } } }); }, 6);
+      flung(t, launch + .35, 2.4, 9, -1.2, 9, -1.5, 1.8, g => C.dolphin(g, { t, face: { open: 1, look: [0, 0] } }), 8); flung(t, launch + .95, -3, 9, 1.6, 10, -1, 2.2, H_('giant', { t, hat: 'cowboy', hatCol: '#17305f', hatBand: '#d8232f', top: '#17305f', top2: '#d8232f', num: null, pants: '#c3cbd8', glove: null, armsTop: true, hl: [-290, -700], hr: [290, -700], cl: 0, cr: 0, face: { eye: 1.6, mouth: 'shout', brow: -1 } }), -9); flung(t, launch + .65, 3.4, 10, -2.6, 10, 0, 2.0, g => { g.translate(0, -300); C.jetSide(g, { t, trail: 1, pilot: { face: { eye: 1.7, mouth: 'o' } } }); }, 6);
     });
-    for (let i = 0; i < 14; i++) { const p = scr((hash1(i, 4) - .5) * 10, 0, 5 + 5 * hash1(i, 5)); F.dust(g, t, cB5 - .2 + i * .11, p.x, p.y, 120, 6, '#e2d2b4', .5); } const p = scr(0, 1, 6); if (u > 0 && u < .16) F.burst(g, p.x, p.y, 420 * easeOut(u / .1), t, '#ffd23f', 15); F.grass(g, t, .7, 1);
-  }, (g, t) => { T.pill(g, t, s('Mafia') + .02, slam - .1, 'BILLS MAFIA.', 500, 128, '#1546b5', '#fff', -.02); });
-  scene(cB6, (g, t) => {       // of course there is a table
-    const u = t - slam, up = range(t, cB6 - .05, cB6 + .36), dn = easeIn(range(t, slam - .16, slam)), hitd = u > 0, y = hitd ? .1 + Math.abs(Math.sin(u * 10)) * .3 * Math.exp(-u * 5) : dn > 0 ? lerp(4.2, .7, dn) : lerp(1, 4.2, easeOut(up)), k = E.camAt([[cB6, key([-.4, 1.0, .2], [0, 2.4, 8], 1300, .05)], [slam - .16, key([0, 1.0, 0], [.1, 3.4, 8], 1330, -.03)], [slam, key([.1, 1.0, .5], [.1, 1.5, 8], 1400, .02)], [cC1, key([0, 1.05, 1.5], [.1, 1.35, 8], 1500, -.02)]], t);
-    world(g, t, k, { light: 'day', st: { ex: 1, pal: [mixP(0)], ribbon: hitd ? 'EVERY. SINGLE. TIME.' : 'TABLE SPOTTED' }, sh: shake(t, [[slam, 115, .7]]) }, () => {
-      A(.1, 8, 2.1, g => D.table(g, hitd ? easeOut(clamp(u / .1)) : 0, t), { sh: .5 });
-      A(lerp(-1.4, 0, up), 7.9, 2.5, g => { g.save(); g.translate(0, -400); g.rotate(hitd ? 0 : lerp(-.5, .35, up)); g.translate(0, 400); C.buffalo(g, { t, run: hitd ? 0 : t * 3, look: [0, 0], brow: hitd ? .2 : 1, squint: hitd ? .25 : 0, calm: hitd, mouth: hitd ? 'grin' : 'shout' }); g.restore(); if (hitd) F.stars(g, t, 260, -830, 170, 1.3); }, { y, sh: .4 });
-      for (let i = 0; i < 11; i++) { const x = (i - 5) * .95, z = 11.5 + (i % 3) * 1.1; if (i % 3 === 2) A(x, z, 2.5, bfr(t, i), { sh: .3, y: Math.abs(Math.sin(t * 9 + i)) * .3 }); else A(x, z, 2.05, H_('bfan', { t, seed: i, skin: ['#f0c096', '#9a623e', '#d9a273'][i % 3], num: ['17', '78', '34'][i % 3], armsTop: true, hl: [-200, -820], hr: [200, -820], cl: 0, cr: 0, face: { eye: 1.2, look: [0, 0], brow: .3, mouth: 'shout' } }), { y: Math.abs(Math.sin(t * 10 + i * 1.7)) * .35, sh: .24 }); }
+    for (let i = 0; i < 20; i++) { const p = scr((hash1(i, 4) - .5) * 10, 0, 5 + 5 * hash1(i, 5)); F.dust(g, t, cB5 - .2 + i * .11, p.x, p.y, 120, 6, '#e2d2b4', .5); } const p = scr(0, 1, 6); if (u > 0 && u < .16) F.burst(g, p.x, p.y, 300 * easeOut(u / .1), t, '#ffd23f', 15); F.grass(g, t, .7, 1);
+  });
+  // the Buffalo tradition: run-up, slow motion, table
+  scene(cB6, (g, t) => {
+    const u = t - slam, hitd = u > 0, sl = t > slo && !hitd, a = range(t, cB6 + .06, slo), b = range(t, slo, slam), run = a < .45, jp = clamp((a - .45) / .55), ts = t < slo ? t : hitd ? t - .32 : slo + (t - slo) * .2;
+    const x = hitd ? .1 : run ? lerp(-5.2, -2.3, a / .45) : lerp(lerp(-2.3, -.35, jp), .1, b), y = hitd ? .05 + Math.abs(Math.sin(u * 10)) * .28 * Math.exp(-u * 5) : run ? Math.abs(Math.sin(t * 13)) * .2 : b > 0 ? lerp(3.1, 1.6, b * b) : 3.1 * easeOut(jp), rot = hitd ? 0 : run ? 0 : b > 0 ? lerp(.05, .2, b) : lerp(-.55, .05, jp);
+    const k = E.camAt([[cB6, key([-.7, 1.0, -.6], [-.9, 2.0, 8], 1250, .04)], [slo - .04, key([-.1, .8, .2], [-.1, 2.35, 8], 1260, -.03)], [slo + .06, key([.35, .62, 1.6], [0, 1.95, 8], 1330, -.06)], [slam, key([.2, .62, 2.3], [.05, 1.6, 8], 1380, -.02)], [slam + .05, key([0, .9, .9], [.1, 1.5, 8], 1360, .03)], [cB7, key([-.1, .95, 1.0], [.1, 1.3, 8], 1360, -.01)]], t);
+    world(g, t, k, { light: LT('day', 'hush', sl ? .55 : 0), crowdT: sl ? slo : t, wind: sl ? .05 : 1, st: { ex: hitd ? 1 : .5, still: sl, pal: [mixP(0)], ribbon: hitd ? 'EVERY. SINGLE. TIME.' : 'TABLE! TABLE! TABLE!' }, sh: shake(t, [[slam, 125, .7]]) }, () => {
+      A(.1, 8, 2.75, g => ftable(g, t, hitd ? easeOut(clamp(u / .1)) : 0), { sh: .5 });
+      A(x, 7.9, 2.6, g => { g.save(); g.translate(0, -400); g.rotate(rot); g.translate(0, 400); C.buffalo(g, { t: ts, run: hitd ? 0 : run ? t * 3.6 : ts * 2.4, look: [0, 0], brow: hitd ? .2 : sl ? .6 : 1.1, squint: hitd ? .25 : sl ? .1 : 0, calm: hitd, mouth: hitd || sl ? 'grin' : 'shout', headOver: headband }); g.restore(); if (hitd) F.stars(g, t, 260, -830, 170, 1.3); }, { y, sh: .4 });
+      for (let i = 0; i < 13; i++) { if (Math.abs(i - 6) < 2) continue; const X = (i - 6) * .95, z = 11.2 + (i % 3) * 1.1, j = sl ? .3 : Math.abs(Math.sin(t * 10 + i * 1.7)); if (i % 3 === 2) A(X, z, 2.5, bfr(sl ? slo : t, i), { sh: .3, y: j * .3 }); else A(X, z, 2.05, H_('bfan', { t: sl ? slo : t, seed: i, skin: ['#f0c096', '#9a623e', '#d9a273'][i % 3], num: ['17', '78', '34'][i % 3], armsTop: true, hl: [-200, -820], hr: [200, -820], cl: 0, cr: 0, face: { eye: sl ? 1.6 : 1.2, look: sl ? [0, -.5] : [0, 0], brow: .3, mouth: sl ? 'o' : 'shout' } }), { y: j * .35, sh: .24 }); }
     });
-    if (hitd) { const p = scr(.1, .7, 8); if (u < .14) F.burst(g, p.x, p.y, 430 * easeOut(u / .1), t, '#ffd23f', 15); planks(g, t, slam, p, 20, 12); F.dust(g, t, slam, p.x, p.y + 120, 270, 11, '#f4efe2', .8); }
-  }, (g, t) => { T.pill(g, t, s('Mafia') + .02, slam - .1, 'BILLS MAFIA.', 500, 128, '#1546b5', '#fff', -.02); T.comic(g, t, slam, .55, 'CRUNCH!', 620, 520, 140, '#ffd23f', .1); });
+    if (sl) { F.speedLines(g, slo, .22, W / 2, 860, '#fff', 36, 600); g.save(); const v = g.createRadialGradient(W / 2, 980, 480, W / 2, 980, 1150); v.addColorStop(0, 'rgba(6,8,30,0)'); v.addColorStop(1, 'rgba(6,8,30,.6)'); g.fillStyle = v; g.fillRect(-80, -80, W + 160, H + 160); g.restore(); }
+    if (run) { const p = scr(x - .8, 0, 7.9); for (let i = 0; i < 4; i++) F.dust(g, t, cB6 - .05 + i * .09, p.x - i * 30, p.y, 120, 7, '#e2d2b4', .5); }
+    if (hitd) { const p = scr(.1, .75, 8); if (u < .12) F.burst(g, p.x, p.y, 460 * easeOut(u / .08), t, '#ffd23f', 15); shards(g, t, slam, p, 1); F.dust(g, t, slam, p.x, p.y + 130, 240, 10, '#f4efe2', .6); F.flash(g, .45 * Math.exp(-u * 16)); }
+  }, (g, t) => T.comic(g, t, slam, .6, 'CRUNCH!', 485, 520, 140, '#ffd23f', .06));
+  scene(cB7, (g, t) => {       // the reviews are in
+    const u = t - cB7, k = E.camAt([[cB7, key([.4, 1.0, 1.7], [0, 1.45, 8], 1330, .03)], [cC1, key([-.1, 1.0, 2.6], [0, 1.45, 8], 1400, -.02)]], t), bb = i => Math.abs(Math.sin(u * 13)) * .5 * Math.exp(-u * (6 + i));
+    world(g, t, k, { light: 'day', st: { ex: 1, pal: [mixP(0)], ribbon: 'ZERO STARS' }, sh: shake(t, [[cB7, 46, .3]]) }, () => {
+      A(.1, 11.2, 2.6, g => ftable(g, t, 1), { sh: .5 }); A(.1, 11.8, 2.6, g => C.buffalo(g, { t, run: 0, calm: 1, chew: 1, squint: .4, look: [0, .1], headOver: headband }), { sh: .4 });
+      const O = { eye: 1.7, brow: -1, dizzy: 1, headOver: Q.bib };
+      QA(t, -.45, 7.6, 2.0, { kind: 'tiger', seed: 0, ...O, look: [0, 0], mouth: 'wob', crouch: .8, tilt: Math.sin(t * 6) * .1 }, { y: bb(0) });
+      A(-1.9, 8.8, 1.8, g => { g.save(); g.translate(0, -330); g.rotate(Math.PI + Math.sin(t * 5) * .06); g.translate(0, 390); Q.quad(g, { kind: 'tiger', t, seed: 2, ...O, dizzy: 0, fl4: 1, look: [.4, 0], mouth: 'o' }); g.restore(); }, { y: .3 + bb(1), sh: .3 });
+      A(1.95, 8.8, 1.8, g => Q.quad(g, { kind: 'tiger', t, seed: 4, ...O, dizzy: 0, roar: .75, look: [-.5, 0], crouch: .6, headOver: g => { Q.bib(g); g.save(); g.translate(0, -190); g.rotate(-.2); C.ell(g, 0, 0, 150, 34); C.ink(g, '#fff', 13); C.ell(g, 0, -6, 84, 16); C.ink(g, '#dfe7f5', 7); g.restore(); } }), { y: bb(2), sh: .3, flip: true });
+    }); for (const x of [-1.9, 0, 1.9]) { const p = scr(x, 0, 7.8); F.dust(g, t, cB7, p.x, p.y, 130, 7, '#e2d2b4', .5); }
+  }, (g, t) => { const p = scr(-.1, 2.0, 7.6); T.bubble(g, t, cB7 + .08, cC1 - .02, 'CHECK, PLEASE!', 485, 560, p.x + 20, p.y - 30, 88); });
 
   // ================= 2 — RAIDERS v BRONCOS =================
-  const cC2 = s("Denver's") - .28, cC3 = s("There's") - .14, cC4 = s('just') + .28, cC5 = s('Nobody') - .08, toss = s('Broncos') + .28, cC6 = toss + .55, brd = cC6 + .5, cC7 = brd + .55, hatOn = cC7 + .62, cD1 = s('Rams') - .2;
+  const cC2 = s("Denver's") - .28, cC3 = s("There's") - .14, cC4 = s('just') + .28, cC5 = s('Nobody') - .08, kk = cC5 + .5, toss = s('Broncos') + .24, cC6 = toss + .55, brd = cC6 + .5, cC7 = brd + .55, hatOn = cC7 + .62, cD1 = s('Rams') - .2;
   const sabre = (x, y, r, sk) => g => { g.save(); g.translate(x, y); g.rotate(r); C.pth(g, [[-20, 0], [-26, -220, 40, -380], [70, -200, 22, 0]]); C.ink(g, '#d3dce9', 12); C.rr(g, -64, -14, 128, 30, 12); C.ink(g, '#ffc531', 10); g.restore(); C.gripFingers(g, x, y - 6, 1, sk, .75); };
   scene(cC1, (g, t) => {       // the most intimidating walk in football
     const u = t - cC1, r = t * 1.9, k = E.camAt([[cC1, key([-1.0, .45, .8], [0, 2.1, 8], 1450, .07)], [cC2, key([.3, .5, 2.2], [0, 2.0, 8], 1500, -.03)]], t);
     world(g, t, k, { light: 'dusk', st: { ex: .8, pal: [mixP(14)], ribbon: 'ARRR. ARRR. ARRR.' }, sh: shake(t, [0, .27, .53, .8].map(q => [cC1 + .1 + q, 22, .2])) }, () => {
-      for (const [i, n, x, z, h] of [[0, 'raider', 0, 8, 2.3], [1, 'raider2', -1.65, 9.2, 2.2], [2, 'raider3', 1.65, 9.2, 2.15], [3, 'raider3', -3.3, 11.5, 2.2], [4, 'raider', 3.3, 11.5, 2.2], [5, 'raider2', .8, 13, 2.2]]) A(x, z - u * .9, h, H_(n, { t, seed: i * 2, walk: r + i * .12, armsTop: true, armW: 90, hr: i ? [250, -640 + 30 * Math.sin(t * 5 + i)] : [270, -760], cr: 1, hl: [-245, -310], cl: 1, face: { look: [0, 0], brow: 1.3, squint: .2, mouth: i % 2 ? 'teeth' : 'smirk' }, over: sabre(i ? 250 : 270, i ? -640 + 30 * Math.sin(t * 5 + i) : -760, .25 + .1 * Math.sin(t * 5 + i), K[n].skin) }), { sh: .26 });
+      for (const [i, n, x, z, h] of [[0, 'raider', 0, 8, 2.3], [1, 'raider2', -1.65, 9.2, 2.2], [2, 'raider3', 1.65, 9.2, 2.15], [3, 'raider3', -3.3, 11.5, 2.2], [4, 'raider', 3.3, 11.5, 2.2], [5, 'raider2', .8, 13, 2.2]]) A(x, z - u * .9, h, H_(n, { t, seed: i * 2, walk: r + i * .12, armsTop: true, armW: 90, hr: i ? [250, -640 + 30 * Math.sin(t * 5 + i)] : [270, -760], cr: 1, hl: [-245, -310], cl: 1, tilt: i ? 0 : .06 * Math.sin(t * 6), face: { look: [0, 0], brow: i % 2 ? .3 : 1.1, squint: .32, mouth: i % 2 ? 'grin' : 'smirk' }, over: sabre(i ? 250 : 270, i ? -640 + 30 * Math.sin(t * 5 + i) : -760, .25 + .1 * Math.sin(t * 5 + i), K[n].skin) }), { sh: .26 });
     });
     for (let i = 0; i < 5; i++) { const p = scr((i - 2) * 1.3, 0, 7.4); F.dust(g, t, cC1 + .1 + i * .24, p.x, p.y, 90, 6, '#b9aecb', .6); }
   }, (g, t) => T.pill(g, t, cC1 + .1, cC2, 'LAS VEGAS', 470, 74, '#17131f', '#d5dbe8', -.012));
@@ -220,24 +275,35 @@ export function build(tl) {
       for (const [x, z, n, i] of [[-2.7, 11, 'raider2', 3], [2.2, 11.4, 'raider3', 4]]) QA(t, x, z, 2.1, { kind: 'horse', seed: i, brow: .1, squint: .4, look: [0, 0], rider: rider(n, { t, seed: i, hl: [-240, -800], hr: [240, -800], cl: 1, cr: 1, face: { mouth: 'grin', brow: .2 } }) });
     }); F.confetti(g, t, cC3 - .3, 60, ['#c3cbd8', '#2b2f3a', '#fff']);
   }, (g, t) => { const p = scr(-.45, 2.9, 8); T.bubble(g, t, cC3 + .06, cC4 + .02, 'TOO EASY!', 600, 520, p.x + 60, p.y - 30, 100); });
-  scene(cC4, (g, t) => {       // the problem
-    const w = cC4 + .3, k = E.camAt([[cC4, key([.45, 2.2, 5.0], [.5, 2.12, 8], 1550, 0)], [cC5, key([.5, 2.05, 5.7], [.5, 2.1, 8], 1650, .05)]], t), p = P(t, [[-1, { look: [0, 0], brow: .1, squint: .45, eye: 1 }], [w, { look: [0, 0], brow: 1.5, squint: .22, eye: 1.05 }, .3]], .3);
-    world(g, t, k, { light: LT('gold', 'storm', smooth(range(t, w, cC5)) * .7), st: { ex: .3, pal: [mixP(12)], ribbon: '...' }, sh: t > w ? { sx: wob(t, 1, 22) * 7, sy: wob(t, 2, 22) * 7, r: 0 } : undefined }, () => QA(t, -.35, 8, 2.15, { kind: 'horse', seed: 1, ...p, steam: t > w, mouth: t > w + .15 ? 'teeth' : 'flat', rider: heroRider(t) }));
-    if (t > w) F.speedLines(g, t, .3 * range(t, w, w + .2), W / 2, 900, '#fff', 40, 560);
-  });
-  scene(cC5, (g, t) => {       // the Broncos find out
-    const u = t - cC5, off = t > toss, k = E.camAt([[cC5, key([.7, .7, -.6], [0, 2.5, 9], 1330, -.07)], [toss, key([-.5, .75, 0], [0, 2.6, 9], 1360, .06)], [cC6, key([-.6, .8, -.8], [0, 4.6, 9], 1250, -.04)]], t), osc = i => .5 + .5 * Math.sin(u * 12.5 + i * 1.9);
-    world(g, t, k, { light: 'gold', st: { ex: 1, pal: [mixP(12)], ribbon: 'YEEEE-HAAAW' }, sh: { sx: wob(t, 1, 18) * 13, sy: wob(t, 2, 22) * 18, r: 0 } }, () => {
-      for (const [i, x, z, n, f] of [[0, -.3, 9, 'raider', 0], [1, -3.0, 12.5, 'raider2', 0], [2, 3.1, 12.2, 'raider3', 1]]) { const b = off && t < toss + .25 ? 1 : osc(i); QA(t, x, z, 2.15, { kind: 'horse', seed: i, ...(b > .5 ? { buck: (b - .5) * 2 } : { rear: (1 - b * 2) }), mouth: b > .5 ? 'teeth' : 'shout', brow: 1.4, look: [0, 0], steam: 1, rider: off ? undefined : rider(n, { t, seed: i, hl: [-330, -760 + 90 * Math.sin(t * 24)], hr: [330, -760 - 90 * Math.sin(t * 22)], cl: 0, cr: 0, fl: [-60 * osc(i), 90 * osc(i)], fr: [60 * osc(i), 60], lean: -.45 + .9 * b, face: { eye: 1.6, look: [0, 0], brow: -1, mouth: 'shout' } }) }, { flip: !!f, y: b * .45 }); }
-      const pr = n => H_(n, { t, armsTop: true, hl: [-300, -700 + 60 * Math.sin(t * 25)], hr: [300, -700 - 60 * Math.sin(t * 25)], cl: 0, cr: 0, fl: [-60, 50], fr: [60, 80], face: { eye: 1.7, look: [0, 0], brow: -1, mouth: 'shout' } });
-      flung(t, toss, -.5, 8.6, .9, 9.5, .6, 2.1, pr('raider'), 8, 1.9); flung(t, toss + .05, -3, 12, 1.2, 10, -5, 2.1, pr('raider2'), -9, 1.9); flung(t, toss + .1, 3, 12, -.8, 11, -3, 2.1, pr('raider3'), 7, 1.9);
+  scene(cC4, (g, t) => {       // three heads turn. nobody hurries.
+    const tr = i => smooth(range(t, cC4 + .12 + i * .16, cC4 + .85 + i * .16)), w = cC4 + 1.08, q = smooth(range(t, w, w + .25)), k = E.camAt([[cC4, key([-.1, 1.9, 2.9], [.05, 2.55, 8], 1330, 0)], [cC5, key([.1, 1.9, 4.0], [.12, 2.6, 8], 1380, .03)]], t), hd = (i, m = 1) => ({ hx: lerp(20, -34, tr(i)), tilt: lerp(.06, -.17, tr(i)), look: [lerp(1, -1, tr(i)), lerp(.1, -.35, tr(i))], brow: lerp(0, 1.4, i ? tr(i) : Math.max(q, tr(0) * .5)), squint: lerp(.45, .25, tr(i)), eye: 1.05 });
+    world(g, t, k, { light: LT('gold', 'storm', q * .5), crowdT: cC4, wind: .08, st: { ex: .02, still: true, pal: [mixP(12)], ribbon: '. . .' }, sh: q > 0 ? { sx: wob(t, 1, 22) * 5 * q, sy: wob(t, 2, 22) * 5 * q, r: 0 } : undefined }, () => {
+      QA(t, -.35, 8, 2.15, { kind: 'horse', seed: 1, ...hd(0), steam: q > .5, mouth: q > .5 ? 'teeth' : 'flat', rider: heroRider(t, { hl: q > .1 ? [-215, -330] : [-250, -850 + 40 * Math.sin(t * 13)], hr: q > .1 ? [215, -330] : [250, -850 - 40 * Math.sin(t * 13)], face: q > .1 ? { eye: 1.5, look: [.9, .3], brow: -.9, mouth: 'wob', sweat: true } : { look: [0, 0], brow: .3, mouth: 'grin' } }) });
+      for (const [x, z, n, i] of [[-3.1, 11.2, 'raider2', 1], [2.0, 11.6, 'raider3', 2]]) QA(t, x, z, 2.1, { kind: 'horse', seed: i + 2, ...hd(i), mouth: 'flat', rider: rider(n, { t, seed: i, hl: [-240, -800], hr: [240, -800], cl: 1, cr: 1, face: { mouth: tr(i) > .9 ? 'flat' : 'grin', eye: 1 + .4 * tr(i), brow: .2 } }) });
     });
-    for (let i = 0; i < 9; i++) { const p = scr([-.3, -3, 3.1][i % 3], 0, [9, 12.5, 12.2][i % 3]); F.dust(g, t, cC5 + i * .19, p.x, p.y, 170, 8, '#e2c9a0', .5); F.kickGrass(g, t, cC5 + i * .19, p.x, p.y, 1.1, 9); }
-  }, (g, t) => T.comic(g, t, toss, .5, 'YEET!', 700, 640, 150, '#ff9a4a', .1));
+  });
+  const sab = g => { g.save(); g.translate(0, -400); C.pth(g, [[-20, 0], [-26, -220, 40, -380], [70, -200, 22, 0]]); C.ink(g, '#d3dce9', 14); C.rr(g, -64, -14, 128, 30, 12); C.ink(g, '#ffc531', 11); C.rr(g, -16, 14, 32, 90, 12); C.ink(g, '#4a2d20', 10); g.restore(); };
+  scene(cC5, (g, t) => {       // the Broncos find out
+    const u = t - cC5, off = cC5 + .24, k = E.camAt([[cC5, key([.7, .7, -.2], [0, 2.5, 9], 1330, -.07)], [kk, key([-.3, .75, .4], [0, 2.5, 9], 1360, .05)]], t);
+    world(g, t, k, { light: 'gold', st: { ex: 1, pal: [mixP(12)], ribbon: 'YEEEE-HAAAW' }, sh: { sx: wob(t, 1, 18) * 13, sy: wob(t, 2, 22) * 18, r: 0 } }, () => {
+      for (const [i, x, z, n, f] of [[0, -.3, 9, 'raider', 0], [1, -3.0, 12.5, 'raider2', 0], [2, 3.1, 12.2, 'raider3', 1]]) { const b = t > off ? 1 - .3 * range(t, off, kk) : range(t, cC5, off), of_ = t > off + i * .05; QA(t, x, z, 2.15, { kind: 'horse', seed: i, ...(b < .35 && t < off ? { rear: 1 - b } : { buck: b }), mouth: 'teeth', brow: 1.4, look: [0, 0], steam: 1, rider: of_ ? undefined : rider(n, { t, seed: i, hl: [-330, -760], hr: [330, -760], cl: 0, cr: 0, fl: [-60, 90], fr: [60, 60], lean: -.4 + .8 * b, face: { eye: 1.6, look: [0, 0], brow: -1, mouth: 'shout' } }) }, { flip: !!f, y: b * .4 }); if (of_) flung(t, off + i * .05, x - .2, z - .2, f ? 1.8 : -1.8, 6.5, .4, 2.1, MAN(t, n, {}), f ? 5 : -5, 1.7); }
+    });
+    for (let i = 0; i < 6; i++) { const p = scr([-.3, -3, 3.1][i % 3], 0, [9, 12.5, 12.2][i % 3]); F.dust(g, t, cC5 + i * .09, p.x, p.y, 170, 8, '#e2c9a0', .5); }
+  });
+  scene(kk, (g, t) => {        // wrong end of the horse
+    const u = t - toss, hit = u > 0, wn = smooth(range(t, kk + .08, toss - .1)), k = E.camAt([[kk, key([.35, 1.0, 1.2], [.1, 1.65, 8], 1330, .03)], [toss - .06, key([.4, .95, 1.7], [.12, 1.6, 8], 1370, .05)], [toss + .06, key([.4, .8, .2], [-.2, 2.2, 8], 1260, -.06)], [cC6, key([.2, .8, -.6], [-1.8, 4.6, 9], 1250, -.1)]], t), ky = hit ? Math.exp(-u * 3) : 0;
+    world(g, t, k, { light: 'gold', st: { ex: hit ? 1 : .1, still: !hit, pal: [mixP(12)], ribbon: hit ? 'IT IS GOOD!' : 'UH OH' }, sh: shake(t, [[toss, 95, .45]]) }, () => {
+      QA(t, .8, 8, 2.35, { kind: 'horse', seed: 1, ...(hit ? { buck: .55 + .45 * ky } : { crouch: wn * 1.1, pitch: -.1 * wn }), hs: 1.02, look: hit ? [-.7, 0] : [lerp(-.9, 0, wn), 0], brow: 1.5, squint: hit ? 0 : .3 * wn, mouth: hit ? 'shout' : wn > .5 ? 'smirk' : 'teeth', steam: !hit }, { y: hit ? .25 * ky : 0 });
+      const dz = (n, i) => H_(n, { t, seed: i, crouch: .4, lean: .1 * Math.sin(t * 7 + i), hl: [-225, -300], hr: [225, -330], armsTop: true, cl: 0, cr: 0, face: { eye: 1.4, look: [.8, 0], brow: -.8, mouth: wn > .7 ? 'o' : 'wob', sweat: true } });
+      if (!hit) for (const [i, n, x, z] of [[0, 'raider', -1.0, 8], [1, 'raider2', -1.9, 8.8], [2, 'raider3', -2.75, 8.2]]) A(x, z, 2.1, dz(n, i), { sh: .24 });
+      else { for (const [i, n, x, vx, vy, vz, sp] of [[0, 'raider', -1.0, -4.5, 9.5, 3, -11], [1, 'raider2', -1.85, -2.2, 11, 5, 9], [2, 'raider3', -2.5, -1.2, 8, 7, -8]]) { flung(t, toss + i * .03, x, 8.2, vx, vy, vz, 2.1, MAN(t, n, { hat: i === 1 ? 'pirate' : 'bald' }), sp, .5); flung(t, toss + .02 + i * .03, x + .3, 8, vx * .6 + i, vy * 1.08, vz * .4, 1.9, sab, 17 - i * 9, .8); } flung(t, toss, -.8, 8, -1, 10.5, 0, 2.0, g => { g.translate(0, -420); hatFn(g); }, 6, 1); }
+    });
+    if (hit) { const p = scr(-.45, 1.25, 8); if (u < .13) { F.burst(g, p.x, p.y, 440 * easeOut(u / .07), t, '#ffd23f', 14); } F.speedLines(g, t, .5 * Math.exp(-u * 6), p.x, p.y, '#fff', 44, 380); F.flash(g, .55 * Math.exp(-u * 22), '#fff2b0'); F.dust(g, t, toss, p.x, scr(-.45, 0, 8).y, 200, 9, '#e2c9a0', .6); }
+  }, (g, t) => T.comic(g, t, toss, .5, 'YEET!', 640, 600, 150, '#ff9a4a', .1));
   const hatFn = g => { g.save(); g.translate(0, 420); C.HATS.pirate.front(g, { hatCol: '#20232c', hatBand: '#c3cbd8' }); g.restore(); };
   const stuck = (g, t) => { g.save(); g.translate(0, -1330); g.scale(1.55, 1.55); const k = Math.sin(t * 12); for (const d of [-1, 1]) D.tube(g, [[d * 60, -10], [d * 92 + 20 * k * d, 120], [d * 74 + 46 * k, 236]], 62, '#565d6e', 20); for (const d of [-1, 1]) { C.pth(g, [[d * 74 + 46 * k - 56, 220], [d * 74 + 46 * k + 50, 220], [d * 74 + 46 * k + 62, 280], [d * 74 + 46 * k - 60, 280]]); C.ink(g, '#17131f', 13); } C.ell(g, 0, 0, 150, 78); C.ink(g, '#565d6e', 16); g.restore(); };
   scene(cC6, (g, t) => {       // touchdown, technically
-    const u = t - brd, q = range(t, cC6 - .15, brd), k = E.camAt([[cC6, key([-3.2, 9.5, 2], [-.6, 12.2, 32], 1350, .07)], [brd, key([0, 7.5, 9], [0, 10.0, 32], 1400, 0)], [cC7, key([0, 7, 14], [0, 9.6, 32], 1500, -.02)]], t);
+    const u = t - brd, q = range(t, cC6 - .15, brd), k = E.camAt([[cC6, key([-5.0, 7.5, 3], [-4.6, 8.4, 16], 1250, .1)], [cC6 + .28, key([-3.0, 9, 3], [-1.6, 11.5, 26], 1330, .05)], [brd, key([0, 7.5, 9], [0, 10.0, 32], 1400, 0)], [cC7, key([0, 7, 14], [0, 9.6, 32], 1500, -.02)]], t);
     world(g, t, k, { light: 'gold', tufts: false, st: { ex: 1, pal: [mixP(12)], ribbon: 'MILE HIGH' }, sh: shake(t, [[brd, 105, .6]]) }, () => {
       A(0, 32, 7.4, g => { g.save(); if (u > 0) g.rotate(Math.sin(u * 22) * .03 * Math.exp(-u * 3)); Q.bigBoard(g, 'RAIDERS 0', 'HORSES 1', t, u); if (u > 0) stuck(g, t); g.restore(); }, { sh: .4 });
       if (u < 0) A(lerp(-5.5, 0, q), lerp(13, 31.4, q), 2.6, g => { g.save(); g.translate(0, -400); g.rotate(q * 11); g.translate(0, 400); C.human(g, { ...K.raider, t, armsTop: true, hl: [-300, -700], hr: [300, -700], cl: 0, cr: 0, fl: [-60, 50], fr: [60, 80], face: { eye: 1.7, look: [0, 0], brow: -1, mouth: 'shout' } }); g.restore(); }, { y: 6 + Math.sin(q * 2.2) * 4.2, sh: 0 });
@@ -256,7 +322,7 @@ export function build(tl) {
   }, (g, t) => T.stamp(g, t, cC7 + .1, cD1 + .02, 'BAD IDEA.', 500, 520, 128, -.05));
 
   // ================= 3 — RAMS v TEXANS. THE STADIUM LOSES. =================
-  const cD2 = s('Texans') + .3, cD3 = e('headbutt') - .12, cD4 = cD3 + .62, hitH = s('stadium') - .22, cD5 = hitH, cD6 = s('loses') + .1, cE1 = s('Jacksonville') - .14; CR = hitH;
+  const cD2 = s('Texans') + .3, cD3 = e('headbutt') - .12, cD4 = cD3 + .62, hitH = s('stadium') - .22, cD5 = hitH, cD6 = s('loses') + .1, land1 = cD6 + .3, land2 = cD6 + .68, cE1 = s('Jacksonville') - .14; CR = hitH;
   const pawD = (t, x) => { const p = scr(x, 0, 8); for (let i = 0; i < 4; i++) F.dust(g_, t, cD1 + i * .36, p.x, p.y, 80, 5, '#d9c9a4', .4); }; let g_;
   scene(cD1, (g, t) => {
     g_ = g; const u = t - cD1, k = E.camAt([[cD1, key([-1.6, .55, .6], [.1, 1.75, 8.4], 1300, .06)], [cD2, key([1.1, .55, 1.5], [0, 1.65, 8.4], 1360, -.05)]], t);
@@ -286,14 +352,16 @@ export function build(tl) {
     world(g, t, k, { light: LT('gold', 'storm', .6), crackK: ck, wind: 2, st: { ex: 1, pal: ALL, ribbon: 'STRUCTURAL DAMAGE' }, sh: shake(t, [[hitH, 130, 1.0]]), ground: g => { for (const d of [0, .1]) { const r = (u - d) * 46; if (r > 0 && r < 60) { const P1 = []; for (let i = 0; i <= 40; i++) { const a = i / 40 * TAU; P1.push([Math.cos(a) * r, .1, 9 + Math.sin(a) * r]); } g.save(); g.globalAlpha = clamp(1 - r / 55); g.lineWidth = 34 * (1 - r / 70); g.strokeStyle = d ? '#ffd23f' : '#fff'; g.beginPath(); let on = 0; for (const q of P1) { const p = proj(...q); if (p.z < 1.2) { on = 0; continue; } on ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y); on = 1; } g.stroke(); g.restore(); } } } }, () => {
       const O = { look: [0, 0], eye: 1.7, brow: -1, mouth: 'shout', fl4: 1 }; for (const [d, kd] of [[-1, 'ram'], [1, 'longhorn']]) A(d * (1 + Math.min(u, .6) * 7), 9, 2.4, g => { g.save(); g.translate(0, -350); g.rotate(d * u * 5); g.translate(0, 350); Q.quad(g, { kind: kd, t, seed: d, ...O }); g.restore(); }, { y: .3 + u * 7 - u * u * 8 > 0 ? .3 + u * 7 - u * u * 8 : 0, flip: d > 0, sh: .3 });
       A(0, 34, 6.2, g => { g.save(); g.translate(500, 0); g.rotate(easeIn(range(t, hitH + .15, cD6 + .2)) * 1.25); g.translate(-500, 0); Q.bigBoard(g, 'RAIDERS 0', 'HORSES 1', t, 4); stuck(g, t); g.restore(); }, { sh: .4 });
+      flung(t, hitH + .3, 5.5, 20, -3.4, 13, -3, 3.0, REP.COLTS(t, { fl4: 1 }), 5, 1); flung(t, hitH + .36, -6, 19, 3.2, 14, -3, 2.9, REP['49ERS'](t), -6, 1);
       for (let i = 0; i < 26; i++) { const x = zig(i * .8) + (i % 2 ? 1 : -1) * (.9 + hash1(i, 4)), z = 4 + i * 1.7, v = 6 + 7 * hash1(i, 5), y = v * (u - i * .012) - 8 * u * u; if (y < 0 || u < .03) continue; A(x * (1 + u), z, .9 + .8 * hash1(i, 6), g => { g.save(); g.rotate(u * 8 * (hash1(i, 7) - .5) * 2); C.pth(g, [[-300, 0], [-240, -260, 40, -240], [330, -200, 280, 40], [0, 150, -300, 0]]); C.ink(g, '#8a5f3c', 20); C.pth(g, [[-290, -20], [-230, -260, 40, -240], [310, -200, 290, -30], [0, -120, -290, -20]]); C.ink(g, '#2c9434', 16); g.restore(); }, { y, sh: .2 }); }
     });
     const p = scr(0, 1.4, 9); if (u < .12) F.burst(g, p.x, p.y, 700 * easeOut(u / .1), t, '#fff', 18); wreck(g, t, hitH + .05, { x: W / 2, y: 1000 }, 22, 3, 1); wreck(g, t, hitH + .25, { x: 200, y: 900 }, 10, 9, .8); wreck(g, t, hitH + .3, { x: 900, y: 900 }, 10, 14, .8); for (let i = 0; i < 9; i++) { const q = scr((i - 4) * 5, 0, 20); F.dust(g, t, hitH + .1 + i * .03, q.x, q.y, 200, 8, '#d9c9a4', .9); } F.flash(g, .8 * Math.exp(-u * 11));
   }, (g, t) => T.comic(g, t, hitH + .04, .55, 'KA-BOOM!', 485, 560, 126, '#ffd23f', -.05));
   scene(cD6, (g, t) => {       // both sorry
-    const u = t - cD6, k = E.camAt([[cD6, key([-.5, 1.3, 1.2], [0, 2.1, 9], 1350, .03)], [cE1, key([.3, 1.3, 2.0], [0, 2.0, 9], 1400, -.02)]], t), far_ = cD6 + .62;
-    world(g, t, k, { light: LT('gold', 'storm', .5), st: { ex: .1, still: true, pal: ALL, ribbon: t > far_ + .1 ? 'DID YOU FEEL THAT?' : 'CLOSED FOR REPAIRS' }, sh: shake(t, [[far_, 40, .4]]) }, () => {
+    const u = t - cD6, k = E.camAt([[cD6, key([-.5, 1.3, 1.2], [0, 2.1, 9], 1350, .03)], [cE1, key([.3, 1.3, 2.0], [0, 2.0, 9], 1400, -.02)]], t), far_ = cD6 + 1.02;
+    world(g, t, k, { light: LT('gold', 'storm', .5), st: { ex: .1, still: true, pal: ALL, ribbon: t > far_ + .1 ? 'DID YOU FEEL THAT?' : 'CLOSED FOR REPAIRS' }, sh: shake(t, [[far_, 40, .4], [land1, 34, .25], [land2, 34, .25]]) }, () => {
       const lk = t > far_; QA(t, -1.75, 9, 2.35, { kind: 'ram', seed: 1, dizzy: 1, tilt: Math.sin(t * 4) * .16, look: [lk ? 0 : .7, lk ? -.8 : 0], eye: 1.35, brow: -.8, mouth: 'wob' }); QA(t, 1.75, 9, 2.45, { kind: 'longhorn', seed: 2, dizzy: 1, tilt: -Math.sin(t * 4 + 1) * .14, look: [lk ? 0 : .7, lk ? -.8 : 0], eye: 1.35, brow: -.8, mouth: 'wob' }, { flip: true });
+      for (const [n, x, ti, h, r] of [['COLTS', 3.0, land1, 2.0, 1.35], ['49ERS', -.05, land2, 1.9, -1.5]]) { const v = t - ti, y = v < 0 ? -v * 26 : Math.abs(Math.sin(v * 10)) * .6 * Math.exp(-v * 5); if (v > -.45) A(x, n === 'COLTS' ? 11.5 : 7.9, h, g => { g.save(); g.translate(0, -300); g.rotate(v < 0 ? r + v * 9 : r); g.translate(0, 300); REP[n](t, n === 'COLTS' ? { fl4: 1 } : { face: { eye: 1.5, look: [0, 0], brow: -.8, mouth: 'wob' } })(g); g.restore(); if (v > 0) F.stars(g, t, 0, -700, 170, 1.2); }, { y, sh: .3 }); }
       for (let i = 0; i < 9; i++) A((i - 4) * 1.5, 13 + (i % 3) * 2, 2.0, g => { g.save(); g.rotate((hash1(i, 3) - .5) * 2.4); Q.seat(g, ['#1f55c0', '#d8232f', '#ffc531'][i % 3]); g.restore(); }, { sh: .2 }); A(-6, 33, 6.2, g => { g.save(); g.translate(500, 0); g.rotate(1.3); g.translate(-500, 0); Q.bigBoard(g, 'RAIDERS 0', 'HORSES 1', t, 4); g.restore(); }, { sh: .4 });
     });
     for (let i = 0; i < 3; i++) { const p = scr((i - 1) * 7, 0, 30); F.smoke(g, t + i, p.x, p.y, 1.5, 5, '#8d86a0'); }
@@ -330,7 +398,9 @@ export function build(tl) {
       else { const PN = { fl4: 1, eye: 1.7, brow: -1, mouth: 'shout', look: [0, 0] }; flung(t, sweep + .1, -1.2, 8.4, 3.2, 8, -.6, 2.1, g => Q.quad(g, { kind: 'jaguar', t, ...PN }), 8, 1.2); flung(t, sweep + .16, 1.2, 8.4, 2.4, 9.5, .8, 2.1, g => Q.quad(g, { kind: 'panther', t, seed: 3, ...PN }), -9, 1.2); }
       for (let i = 0; i < 58; i++) { const x = X(20 * hash1(i, 31)), z = 6.2 + 11 * hash1(i, 32); if (x < -15 || x > 17) continue; A(x, z, 2.7 + .4 * hash1(i, 34), bfr(t, i), { y: Math.abs(Math.sin(t * 13 + i)) * .35, sh: .36 }); }
     });
-    if (hv) { for (let i = 0; i < 26; i++) { const ti = sweep - .15 + i * .04, p = scr((hash1(i, 4) - .5) * 9 + 1, 0, 5 + 4 * hash1(i, 5)); F.dust(g, t, ti, p.x, p.y, 230, 9, '#e2d2b4', .8); } const q = range(t, sweep + .3, cE5); for (let i = 0; i < 26; i++) { const r = (190 + 170 * hash1(i, 3)) * easeOut(q * 1.6), x = -40 + 1160 * hash1(i, 1), y = 560 + 1100 * hash1(i, 2); C.circ(g, x + Math.sin(t * 3 + i) * 26, y, Math.max(1, r)); g.fillStyle = i % 3 ? '#e2d2b4' : '#d2bf9c'; g.globalAlpha = clamp(q * 3) * .97; g.fill(); g.globalAlpha = 1; } F.streaks(g, t, .25, 1); }
+    if (hv) { const DV = 0;
+ for (let i = 0; i < 26; i++) { const ti = sweep - .15 + i * .04, p = scr((hash1(i, 4) - .5) * 9 + 1, 0, 5 + 4 * hash1(i, 5)); F.dust(g, t, ti, p.x, p.y, 230, 9, '#e2d2b4', .8); } const q = range(t, sweep + .3, cE5); for (let i = 0; i < 26; i++) { const r = (190 + 170 * hash1(i, 3)) * easeOut(q * 1.6), x = -40 + 1160 * hash1(i, 1), y = 560 + 1100 * hash1(i, 2); C.circ(g, x + Math.sin(t * 3 + i) * 26, y, Math.max(1, r)); g.fillStyle = i % 3 ? '#e2d2b4' : '#d2bf9c'; g.globalAlpha = clamp(q * 3) * .97; g.fill(); g.globalAlpha = 1; } F.streaks(g, t, .25, 1); }
+    for (const [n, ti, x0, vx, w] of [['BUCS', sweep + .5, 330, 330, -8], ['BROWNS', sweep + .72, 760, -260, 9]]) { const v = t - ti; if (v > 0 && v < 1) { g.save(); g.translate(x0 + vx * v, 1150 - 1650 * v + 1500 * v * v); g.rotate(v * w); g.scale(.36, .36); g.translate(0, 420); REP[n](t)(g); g.restore(); } }
   }, (g, t) => { if (t > sweep) T.comic(g, t, sweep + .1, .7, 'NOT AGAIN!', 485, 540, 116, '#6aa8ff', -.05); });
   scene(cE5, (g, t) => {       // the dust settles. he's still chewing.
     const q = range(t, cE5, cE5 + .5), k = E.camAt([[cE5, key([.2, 1.2, 1.0], [0, 1.8, 8.5], 1350, -.02)], [cF1, key([0, 1.25, 1.8], [0, 1.7, 8.5], 1400, .01)]], t);
@@ -351,15 +421,16 @@ export function build(tl) {
       for (let i = 0; i < 17; i++) { const r = Math.ceil(i / 2), d = i % 2 ? -1 : 1; A(d * r * 2.7 + Math.sin(t * 2 + i) * .3, lerp(54, 17, u) + r * 2.4, 5, g => C.eagle(g, { t, seed: i * .6, rate: 10, dive: .25, look: [0, .3], brow: 1.1, scream: i % 3 === 0 }), { y: lerp(27, 12, u) + r * .8 + Math.sin(t * 3 + i) * .4, sh: 0 }); }
     }); F.streaks(g, t, .15, 1);
   }, (g, t) => T.pill(g, t, cF1 + .15, cF2 + .1, 'PHILADELPHIA', 470, 70, '#0f6a57', '#fff', -.012));
-  const ram_ = cF2 + .42;
+  const ram_ = cF2 + .32, sky3 = [ram_, ram_ + .36, ram_ + .72];
   scene(cF2, (g, t) => {       // inside the dogfight
     const u = t - cF2, k = E.camAt([[cF2, key([-3, 13, 6], [0, 14, 22], 1250, -.12)], [cF3, key([3, 13.6, 8], [0, 13.6, 22], 1350, .1)]], t), hit = t > ram_;
-    world(g, t, k, { light: 'gold', tufts: false, post: false, st: { ex: 1, pal: [mixP(18, 4)], ribbon: 'EAGLES IN CONTROL' }, sh: shake(t, [[ram_, 46, .35]]) }, () => {
+    world(g, t, k, { light: 'gold', tufts: false, post: false, st: { ex: 1, pal: [mixP(18, 4)], ribbon: 'EAGLES IN CONTROL' }, sh: shake(t, sky3.map(q => [q, 44, .28])) }, () => {
       for (let i = 0; i < 16; i++) { const p = dog(t, i); A(p.x, p.z, i % 2 ? 2.9 : 3.6, g => i % 2 ? D.raven(g, { t, seed: i, rate: 20, eye: 1.4, brow: -.8, caw: .8, look: [p.d * .6, 0] }) : C.eagle(g, { t, seed: i, rate: 14, brow: 1.2, scream: 1, look: [p.d * .6, 0] }), { y: p.y, sh: 0 }); }
-      const q = clamp((t - cF2) / .42), v = Math.max(0, t - ram_); A(lerp(-5, -.6, easeIn(q)) + v * 1.5, 18, 4.6, g => C.eagle(g, { t, seed: 3, dive: hit ? 0 : .9, rate: 14, brow: 1.3, scream: 1, look: [.8, 0], tilt: .15 }), { y: lerp(18, 13, easeIn(q)) + v * 1.4, sh: 0, rot: hit ? 0 : .3 });
-      A(1.2 + v * 9, 18.2, 3.2, g => { g.save(); g.translate(0, -400); g.rotate(v * 12); g.translate(0, 400); D.raven(g, { t, seed: 5, rate: 22, eye: 1.6, brow: -1, caw: 1, look: [-.8, 0] }); g.restore(); }, { y: 12.6 + v * 5, sh: 0 });
-    }); if (hit && t < ram_ + .14) { const p = scr(.6, 14, 18); F.burst(g, p.x, p.y, 260, t, '#ffd23f', 13); } feathers(g, t, 26);
-  }, (g, t) => { T.comic(g, t, ram_, .5, 'WHAP!', 640, 560, 140, '#4fe0a0', .1); });
+      sky3.forEach((h, i) => { const q = clamp((t - h + .32) / .32), v = Math.max(0, t - h), d = i === 1 ? -1 : 1, Y = [13.2, 16, 11.4][i], hh = t > h; if (q <= 0) return;
+        A(d * (lerp(-7, -.8, easeIn(q)) + v * 2.4), 18 - i * .4, 4.4, g => C.eagle(g, { t, seed: 3 + i, dive: hh ? 0 : .9, rate: 14, brow: 1.3, scream: 1, look: [d * .8, 0], tilt: d * .15 }), { y: Y + lerp(5, 0, easeIn(q)) + v * 2, sh: 0, rot: hh ? 0 : d * .3 });
+        A(d * (1.2 + v * 13), 17.8 - i * .4, 3.6, g => { g.save(); g.translate(0, -400); g.rotate(d * v * 13); g.translate(0, 400); REP[['SEAHAWKS', 'CARDINALS', 'FALCONS'][i]](t, { look: [-d * .8, 0] })(g); g.restore(); }, { y: Y - .4 + v * 4, sh: 0 }); });
+    }); sky3.forEach((h, i) => { if (t > h && t < h + .13) { const p = scr(i === 1 ? -.5 : .5, [14.6, 17.4, 12.8][i], 17.8); F.burst(g, p.x, p.y, 230 * easeOut((t - h) / .07), t, '#ffd23f', 13); } }); feathers(g, t, 26);
+  }, (g, t) => { T.comic(g, t, ram_, .32, 'WHAP!', 640, 620, 120, '#4fe0a0', .1); T.comic(g, t, sky3[1], .32, 'WHAP!', 320, 560, 120, '#4fe0a0', -.1); T.comic(g, t, sky3[2], .4, 'WHAP!', 560, 660, 130, '#4fe0a0', .06); });
   scene(cF3, (g, t) => {       // meanwhile, at ground level
     const u = range(t, cF3, cF4), stp = Math.floor(t * 3.2) / 3.2, kx = lerp(-1.9, .9, u), k = E.camAt([[cF3, key([-1.6, .55, 2.6], [-1.5, 1.35, 8], 1500, .03)], [cF4, key([.7, .55, 2.9], [.8, 1.3, 8], 1500, -.02)]], t);
     world(g, t, k, { light: 'gold', st: { ex: 1, pal: [mixP(18, 4)], ribbon: 'LOOK UP HERE!' } }, () => {
@@ -382,7 +453,7 @@ export function build(tl) {
   });
 
   // ================= 6 — THE GIANTS. THEN... =================
-  const cG2 = s('biggest') - .12, cG3 = e('field') + .02, hits = [0, .36, .72, 1.08].map(q => cG3 + .28 + q), cG4 = hits[3] + .42, tUp = s('Then') + .32, last = s('Tennessee') - .62, cH1 = s('Tennessee') - .3, tTi = s('Titans') - .02, cH2 = s('showed') - .08, stomp = s('up') + .24, cH3 = stomp + .42, cH4 = s('And', 3) - .06, cH5 = s('Giants', 2) - .1, cH6 = s('so') + .42, cS1 = s('But', 2) - .1;
+  const cG2 = s('biggest') - .12, cG3 = e('field') + .02, hits = [0, .42, .84, 1.26].map(q => cG3 + .32 + q), cG4 = hits[3] + .42, tUp = s('Then') + .32, last = s('Tennessee') - .62, cH1 = s('Tennessee') - .3, tTi = s('Titans') - .02, cH2 = s('showed') - .08, stomp = s('up') + .24, cH3 = stomp + .42, cH4 = s('And', 3) - .06, cH5 = s('Giants', 2) - .1, cH6 = s('so') + .42, cH7 = cH6 + 1.16, block2 = cH7 + .42, cS1 = s('But', 2) - .1;
   const G3 = ['giant', 'giant2', 'giant']; K.giant3 = K.giant3 || { ...K.giant, skin: '#d9a273', num: '3', beard: '#5a3420' }; G3[2] = 'giant3';
   scene(cG1, (g, t) => {       // three skyscrapers in shoulder pads
     const u = t - cG1, st = [.2, .62, 1.04].map(q => cG1 + q), k = E.camAt([[cG1, key([-1.8, .7, 2], [0, 6.2, 34], 1150, .07)], [cG2, key([.9, .8, 7], [0, 6.6, 34], 1250, -.03)]], t), run = t * 3.2;
@@ -402,12 +473,13 @@ export function build(tl) {
       for (const [i, x, z] of [[0, 4.4, 15], [1, -3.2, 15.5]]) A(x, z, 2.05, H_(i ? 'worker' : 'viking', { t, seed: i, pit: -1, tilt: i ? .05 : -.05, face: { eye: 1.4, look: [i ? .4 : -.4, -.9], brow: -.8, mouth: 'o' } }), { sh: .24 });
     });
   }, (g, t) => { const p = scr(-1.6, 10.6, 24); T.bubble(g, t, cG2 + .4, cG3 - .1, 'AWW. TINY.', 560, 470, p.x + 60, p.y + 30, 96); });
-  const OUT5 = ['STEELERS', 'COWBOYS', 'PACKERS', 'BEARS', 'LIONS', 'VIKINGS', 'CHIEFS', 'CHARGERS', 'COMMANDERS', 'BRONCOS', 'EAGLES', 'BILLS'].map(T.team);
+  const OUTN = ['STEELERS', 'COWBOYS', 'PACKERS', 'BEARS', 'LIONS', 'VIKINGS', 'CHIEFS', 'CHARGERS', 'COMMANDERS', 'BRONCOS', 'EAGLES', 'BILLS'], OUT5 = OUTN.map(T.team);
   scene(cG3, (g, t) => {       // footsteps. everybody small leaves at once.
-    const k = E.camAt([[cG3, key([0, 1.4, -6], [0, 10, 40], 1150, -.03)], [cG4, key([0, 1.4, -3], [0, 11, 40], 1230, .03)]], t), r = t * 3.4, fr = q => q - (t - cG3) * 5;
+    const k = E.camAt([[cG3, key([0, 1.5, -5], [0, 9.2, 40], 1150, -.03)], [cG4, key([0, 1.5, -3.4], [0, 9.6, 40], 1200, .03)]], t), r = t * 3.4, fr = q => q - (t - cG3) * 5;
     world(g, t, k, { light: LT('hush', 'storm', range(t, cG3, cG4) * .7), st: { ex: .02, still: true, ribbon: 'PLEASE REMAIN CALM' }, wind: .5, sh: shake(t, hits.map((h, i) => [h, 70 + 20 * i, .34])) }, () => {
-      const FC = { eye: 1.7, look: [0, -.2], brow: -1, mouth: 'shout' }; A(-2.4, fr(11), 2.7, g => C.buffalo(g, { t, run: r * .8, ...FC }), { sh: .36 }); QA(t, 2.4, fr(12), 2.1, { kind: 'horse', run: r * .8, ...FC }, { flip: true });
-      for (let i = 0; i < 10; i++) A((i - 4.5) * 1.5, fr(13 + (i % 3) * 2), 2.05, H_(['worker', 'cowboy', 'viking', 'bfan'][i % 4], { t, seed: i, run: r + i * .3, dir: i % 2 ? 1 : -1, armsTop: true, hl: [-150, -820], hr: [150, -820], cl: 0, cr: 0, face: { ...FC, sweat: true } }), { y: Math.abs(Math.sin(t * 12 + i)) * .3, sh: .24 }); for (let i = 0; i < 6; i++) A((i - 2.5) * 2, fr(16), 2.4, g => C.eagle(g, { t, seed: i, rate: 24, ...FC, scream: 1 }), { y: 4 + (i % 2), sh: 0 });
+      if (0) { const FC = { eye: 1.7, look: [0, -.2], brow: -1, mouth: 'shout' }; A(-2.4, fr(11), 2.7, g => C.buffalo(g, { t, run: r * .8, ...FC }), { sh: .36 }); QA(t, 2.4, fr(12), 2.1, { kind: 'horse', run: r * .8, ...FC }, { flip: true });
+      for (let i = 0; i < 10; i++) A((i - 4.5) * 1.5, fr(13 + (i % 3) * 2), 2.05, H_(['worker', 'cowboy', 'viking', 'bfan'][i % 4], { t, seed: i, run: r + i * .3, dir: i % 2 ? 1 : -1, armsTop: true, hl: [-150, -820], hr: [150, -820], cl: 0, cr: 0, face: { ...FC, sweat: true } }), { y: Math.abs(Math.sin(t * 12 + i)) * .3, sh: .24 }); for (let i = 0; i < 6; i++) A((i - 2.5) * 2, fr(16), 2.4, g => C.eagle(g, { t, seed: i, rate: 24, ...FC, scream: 1 }), { y: 4 + (i % 2), sh: 0 }); }
+      OUTN.forEach((n, i) => { const r = Math.floor(i / 3), c = i % 3, h = hits[r], v = t - h - c * .03, x = [-3.9, 0, 3.9][c] + [-1.2, .5, 1.1, -.3][r] , z = 9.5 + r * 1.7, by = n === 'EAGLES' ? 2.2 : 0, sz = ['BEARS', 'LIONS', 'BILLS', 'BRONCOS'].includes(n) ? 2.5 : 2.3; if (v < 0) A(x, z, sz, REP[n](t + i, /EAGLES|BEARS|LIONS|BILLS|BRONCOS/.test(n) ? {} : { run: t * 3.2 + i * .3, dir: c - 1 || 1, fl: undefined, fr: undefined }), { y: by + Math.abs(Math.sin(t * 12 + i)) * .3, sh: .3, flip: c === 2 && /BEARS|LIONS|BILLS|BRONCOS/.test(n) }); else if (v < .9) A(x + (c - 1 || (r % 2 ? .7 : -.7)) * v * 15, z - v * 2, sz, g => { g.save(); g.translate(0, -400); g.rotate(v * (c - 1 || 1) * 10); g.translate(0, 400); REP[n](t + i, {})(g); g.restore(); }, { y: by + 7.5 * v - 7 * v * v, sh: .2 }); });
     });
     for (const h of hits) for (let i = 0; i < 5; i++) { const p = scr((i - 2) * 3, 0, 11); F.dust(g, t, h, p.x, p.y, 100, 5, '#d8d4c4', .4); }
   }, (g, t) => T.board(g, t, cG3 + .02, cG4 + .02, OUT5, hits));
@@ -444,6 +516,7 @@ export function build(tl) {
     world(g, t, k, { light: 'titan', post: false, st: { ex: .02, still: true, ribbon: 'TENNESSEE TITANS' }, wind: .8, sh: { sx: wob(t, 1, 12) * 5, sy: wob(t, 2, 12) * 5, r: 0 }, sky: g => { storm(g, t, 1); skyBolt(g, t, cH3 + .55, 850); } }, () => {
       hero(t, { hl: [-470, -480], hr: [470, -480], cl: 1, cr: 1, look: [-.1, .7], brow: 1.1, mouth: 'flat', glow: 1.7 });
       for (const [i, x, z] of [[0, 2, 37], [1, -8.5, 40], [2, 12, 40]]) A(x, z, 11, H_(G3[i], { t, seed: i * 3, pit: -1, face: { eye: 1.65, look: [i === 1 ? .5 : i === 2 ? -.5 : 0, -.95], brow: -1, mouth: i ? 'o' : 'wob', sweat: true } }), { sh: .24 });
+      for (let i = 0; i < 9; i++) A((i - 4) * 3.1 + Math.sin(t * 2 + i), 27 + (i % 3) * 2, 2.05, H_('ref', { t, seed: i, run: t * 3 + i * .3, dir: i % 2 ? 1 : -1, armsTop: true, hl: [-150, -820], hr: [150, -820], cl: 0, cr: 0, face: { eye: 1.6, brow: -1, mouth: 'shout' } }), { sh: .24 });
     }); ash(g, t);
     if (q > .5) { const p = scr(-1, 11.2, 40); g.save(); g.globalAlpha = range(t, cH4 - .75, cH4 - .55); g.restore(); }
   }, (g, t) => T.pill(g, t, cH3 + .12, cH4 - .04, 'TENNESSEE TITANS', 470, 80, '#16294f', '#6fe3ff', -.01));
@@ -465,13 +538,22 @@ export function build(tl) {
   }, (g, t) => T.bubble(g, t, cH5 + .28, cH6 - .02, "I'M THE\nGIANT HERE!", 290, 1150, 640, 1000, 74));
   const pun = [cH6 + .62, cH6 + .92];
   scene(cH6, (g, t) => {       // the other two have pride
-    const go = smooth(range(t, cH6 + .28, cH6 + .6)), k = E.camAt([[cH6, key([-3.4, 1.6, 8], [-1, 6.4, 34], 1150, .06)], [cH6 + .5, key([-1.8, 1.6, 12], [2, 7.2, 40], 1180, -.02)], [cS1, key([0, 1.8, 14], [3, 9.2, 42], 1150, -.04)]], t), hitP = i => pun[i] - .06, pk = i => pulseP(t, pun[i] - .16, .34);
+    const go = smooth(range(t, cH6 + .28, cH6 + .6)), k = E.camAt([[cH6, key([-3.4, 1.6, 8], [-1, 6.4, 34], 1150, .06)], [cH6 + .5, key([-1.8, 1.6, 12], [2, 7.2, 40], 1180, -.02)], [cH7, key([0, 1.8, 14], [3, 9.2, 42], 1150, -.04)]], t), hitP = i => pun[i] - .06, pk = i => pulseP(t, pun[i] - .16, .34);
     world(g, t, k, { light: 'titan', post: false, st: { ex: .15, still: false, pal: [mixP(17)], ribbon: 'GET HIM' }, wind: .8, sky: g => storm(g, t, 1), sh: shake(t, pun.map(q => [q, 50, .28])) }, () => {
       A(10.5, 45, 47, g => D.titan(g, { t, hl: [-430, -350], hr: [430, -760], look: [-.4, .9], mouth: 'smirk' }), { sh: .3 });
       for (const [i, n, x0, x1, d] of [[0, 'giant2', -10, -5.0, 1], [1, 'giant3', 19, 10.8, -1]]) { const x = lerp(x0, x1, go), wind = go < .12 ? 1 : 0, back = wind ? [-120 * d, -620] : [-60 * d, -470], hit = [lerp(130, 350, pk(i)) * d, lerp(-560, -470, pk(i))]; A(x, 40 - i * 1.5, 11, H_(n, { t, seed: i * 3 + 3, armsTop: true, L1: 190, L2: 190, armW: 100, run: go > .02 && go < .98 ? t * 2.4 : undefined, dir: d, lean: d * (.1 + pk(i) * .22), crouch: wind * .6, hl: d > 0 ? back : hit, hr: d > 0 ? hit : back, cl: 1, cr: 1, face: { look: [.8 * d, -.2], brow: 1.4, mouth: pk(i) > .3 ? 'shout' : 'teeth' } }), { sh: .24 }); }
     });
     for (const [i, x] of [[0, -.8], [1, 6.8]]) { const v = t - pun[i]; if (v > 0 && v < .2) { const p = scr(x, 5.2, 40); F.burst(g, p.x, p.y, 150 * easeOut(v / .08), t, '#ffd23f', 12); } } ash(g, t, 14);
   }, (g, t) => { T.comic(g, t, pun[0], .26, 'POW!', 420, 640, 130, '#ffd23f', -.1); T.comic(g, t, pun[1], .3, 'BONK!', 660, 560, 130, '#ff9a4a', .1); });
+
+  scene(cH7, (g, t) => {       // together, then. one hand is plenty.
+    const u = t - block2, st = u > 0, q = easeIn(range(t, cH7 - .05, block2)), low = smooth(range(t, cH7 + .12, block2 - .05)), sm = smooth(range(t, block2 + .3, block2 + .55)), k = E.camAt([[cH7, key([-12, 3.4, 5], [-11.5, 18, TZ], 790, .05)], [block2, key([-10, 3.2, 7], [-11, 20.5, TZ], 800, -.02)], [cS1, key([-8, 3.2, 10], [-10, 21, TZ], 820, .02)]], t), px = st ? -.35 * Math.sin(u * 30) * Math.exp(-u * 6) : 0;
+    world(g, t, k, { light: 'titan', post: false, st: { ex: .1, pal: [mixP(17)], ribbon: st ? 'ONE HAND' : 'TOGETHER!' }, wind: .9, sh: shake(t, [[block2, 95, .5]]), sky: g => { storm(g, t, 1); skyBolt(g, t, block2, 880); } }, () => {
+      A(4, TZ + 1, TH, g => D.titan(g, { t, headTop: true, crouch: .75, hl: [lerp(-430, -372, low) , lerp(-360, -286, low), -1], cl: lerp(.7, 0, low), hr: [330, -930, 1], cr: .75, look: sm > .5 ? [0, .1] : [-.7, .8], pit: .4, tilt: -.07 * low, squint: .3 * sm, brow: lerp(.8, -.1, sm), browY: .4 * sm, mouth: sm > .5 ? 'smirk' : 'flat', glow: 1.5, over: toy(t, 330, -870, Math.sin(t * 7) * .2) }), { sh: .3 });
+      for (const [i, n, x0, x1] of [[0, 'giant2', -37, -20.8], [1, 'giant3', -46, -27.5]]) { const j = st ? .5 + .5 * Math.sin(t * 24 + i) : 0; A(lerp(x0, x1, q) + px, 43 - i * 1.6, 11, H_(n, { t, seed: i * 3 + 3, armsTop: true, L1: 200, L2: 200, armW: 100, run: t * (st ? 3.4 : 2.6) + i * .4, dir: 1, lean: st ? .3 : .22, hl: st ? [170, -520 + 20 * j] : [-120, -620], hr: st ? [330, -560 - 20 * j] : [270, -640], cl: st ? 0 : 1, cr: st ? 0 : 1, face: { eye: st && u > .3 ? 1.3 : 1, look: [.9, st ? -.5 : 0], brow: 1.4, mouth: st ? 'teeth' : 'shout', sweat: st } }), { sh: .24 }); }
+    });
+    if (st) { const p = scr(-16.6, 7.5, 42); if (u < .14) F.burst(g, p.x, p.y, 210 * easeOut(u / .08), t, '#6fe3ff', 13); for (let i = 0; i < 8; i++) { const f = scr(-22 - (i % 2) * 6.5, 0, 42); F.dust(g, t, block2 + i * .11, f.x, f.y, 90, 6, '#d8d4c4', .45); } } ash(g, t, 20);
+  }, (g, t) => T.comic(g, t, block2 + .02, .6, 'NOPE.', 330, 700, 130, '#6fe3ff', -.06));
 
   // ================= 7 — DIVINE INTERVENTION =================
   const tSt = s('Saints') - .02, cS2 = s('Apparently') - .34, cS3 = s('Saints') - .1, cS4 = e('Saints') - .02, blast = cS4 + .26, block = blast + .2, cS5 = block + .5, cV = s('And', 4) - .12;
@@ -500,6 +582,7 @@ export function build(tl) {
     world(g, t, k, { light: LT('titan', 'heaven', .5), post: false, st: { ex: .6, pal: [mixP(26), mixP(11), mixP(17)], ribbon: mode === 2 ? 'WHO IS WINNING???' : 'SAINTS vs TITANS vs GIANTS' }, part: .7, wind: 1.4, sh: { sx: wob(t, 1, 18) * (8 + 8 * mode) + sk.sx, sy: wob(t, 2, 20) * (8 + 8 * mode) + sk.sy, r: 0 }, sky: g => { storm(g, t, .9); const p = proj(-24, 70, 120); F.rays(g, t, p.x, -400, .9); skyBolt(g, t, t0 + .25, 900); skyBolt(g, t, t0 + .8, 760); } }, () => {
       A(P0.x, P0.z, TH, g => D.titan(g, { t, headTop: true, hl: [-330 + push * 22, -640], cl: 0, hr: mode === 2 ? [420, -760 + 60 * Math.sin(t * 6)] : [430, -540], cr: 1, look: b < 1 ? [-.9, -.3] : [-.85, 0], lean: b >= 1 ? -.05 + push * .03 : .03, brow: 1.3, mouth: b >= 1 ? 'teeth' : 'o', glow: 1.9, stance: 40 }), { sh: .3 });
       for (let i = 0; i < 3; i++) A(sx[i], 44 - i, 14 - i, g => { saintGlow(g, t, .55); C.human(g, { ...K.saint, t, seed: i * 4 + 5, skin: skins[i], wings: C.wingsFn(t * 2.2 + i), armsTop: true, lean: .12, hl: [240, -420], hr: [330, -500], cl: 0, cr: 0, face: { look: [.9, .1], brow: 1.2, mouth: 'shout' } }); }, { y: sy[i] + Math.sin(t * 4 + i) * .7 - 5, sh: 0 });
+      if (mode === 2) { A(-8.2, 36, 5.6, thief({ t, look: [-.95, .1 + .2 * Math.sin(t * 5)], eye: 1.1, brow: .9, squint: .25, lean: -.06, walk: t * .4 }), { y: 5.2, sh: 0 }); A(-13.6, 36, 5.6, g => { D.pedestal(g); C.trophy(g, 0, -545, .95, 0); }, { y: 5.2, sh: 0 }); }
       const j = Math.abs(Math.sin(t * 9)); A(1.2, 41.5, 11, H_('giant2', { t, seed: 3, armsTop: true, L1: 190, L2: 190, armW: 100, lean: .2, hl: [40, -480], hr: [lerp(150, 350, j), -480], cl: 1, cr: 1, face: { look: [.8, -.1], brow: 1.4, mouth: 'shout' } }), { sh: .24 });
       A(21, 41.5, 11, g => { g.save(); C.human(g, { ...K.giant3, t, seed: 6, armsTop: true, L1: 200, L2: 200, armW: 100, lean: -.3 + .06 * Math.sin(t * 13), hl: [-330, -500], hr: [-300, -380], cl: 1, cr: 1, face: { look: [-.8, 0], brow: 1.4, mouth: 'teeth', sweat: true } }); g.restore(); }, { sh: .24 }); A(9.6, 42, 9.5, H_('giant', { t, seed: 9, armsTop: true, hl: [-210, -760 + 60 * Math.sin(t * 15)], hr: [210, -760 - 60 * Math.sin(t * 15)], cl: 1, cr: 1, face: { look: [0, -.6], brow: 1.3, mouth: 'shout' } }), { y: 0, sh: .24 });
     });
@@ -512,7 +595,7 @@ export function build(tl) {
 
   // ================= 8 — THE HEIST =================
   const cV2 = s("who's") - .1, cW1 = s('stronger') + .62, step1 = cW1 + .1, reach = s('stole') - .16, cW2 = e('trophy', 2) + .02, wink = cW2 + .22, fly = cW2 + .5, cW3 = cW2 + .92, cX = s('Be') - .12;
-  scene(cV, (g, t) => { const k = E.camAt([[cV, key([8, 5, -30], [0, 23, TZ], 1250, -.05)], [cV2, key([3, 5, -34], [0, 22, TZ], 1300, .02)]], t); war(g, t, cV, cV2, 2, k, shake(t, [[cV + .3, 60, .4], [cV + .9, 60, .4]])); wreck(g, t, cV + .28, { x: 300, y: 1250 }, 9, 5, .7); }, (g, t) => { T.bubble(g, t, cV + .18, cV2 - .04, "WE'RE STRONGER!", 300, 480, 250, 720, 48); T.bubble(g, t, cV + .55, cV2 - .04, 'NO. ME.', 730, 690, 690, 800, 74); });
+  scene(cV, (g, t) => { const k = E.camAt([[cV, key([8, 5, -30], [0, 23, TZ], 1250, -.05)], [cV2, key([3, 5, -34], [0, 22, TZ], 1300, .02)]], t); war(g, t, cV, cV2, 2, k, shake(t, [[cV + .3, 60, .4], [cV + .9, 60, .4]])); wreck(g, t, cV + .28, { x: 300, y: 1250 }, 9, 5, .7); }, (g, t) => { T.bubble(g, t, cV + .1, cV + .72, "WE'RE STRONGER!", 300, 480, 250, 720, 48); T.bubble(g, t, cV + .5, cV + 1.1, 'NO. ME.', 730, 690, 690, 800, 74); T.bubble(g, t, cV + 1.1, cV2 - .04, 'HEY! US!', 700, 960, 740, 1120, 70); });
   const band = (g, t, a, b, i) => { g.save(); g.beginPath(); g.rect(-100, a, W + 200, b - a); g.clip(); const gr = g.createLinearGradient(0, a, 0, b); [['#0c1630', '#2f6f96'], ['#6a4aa0', '#ffd98a'], ['#12307a', '#6aa8ff']][i].forEach((c, q) => gr.addColorStop(q, c)); g.fillStyle = gr; g.fillRect(-100, a, W + 200, b - a); F.speedLines(g, t + i, .22, W / 2, (a + b) / 2, '#fff', 40, 420); const j = Math.sin(t * 24 + i) * 8, m = Math.sin(t * 17 + i * 2) > -.2 ? 'shout' : 'teeth', fc = { look: [[.2, -.5, .3][i], [.4, 0, -.6][i]], brow: 1.4, mouth: m }; g.translate(W / 2 + [90, -80, 60][i], [400, (a + b) / 2, 1215][i] + j); g.scale(1.25, 1.25); if (i === 0) { g.scale(.8, .8); g.translate(0, 950); D.titan(g, { t, ...fc, glow: 1.8 }); } else { g.translate(0, i === 1 ? 760 : 750); C.human(g, { ...K[i === 1 ? 'saint' : 'giant'], t, seed: 5, ...(i === 1 ? { wings: C.wingsFn(t * 2) } : {}), hr: [330, -640], hl: [-240, -330], cr: .4, face: { ...fc } }); } g.restore(); };
   scene(cV2, (g, t) => { const y = [200, 595, 985, 1530], f = i => easeOut(range(t, cV2 + i * .04 - .08, cV2 + i * .04 + .06)); g.fillStyle = '#05060f'; g.fillRect(-100, -100, W + 200, H + 200); for (let i = 0; i < 3; i++) { g.save(); g.translate((i % 2 ? 1 : -1) * (1 - f(i)) * W, 0); band(g, t, i ? y[i] : -100, i === 2 ? H + 100 : y[i + 1], i); g.fillStyle = '#ffd23f'; if (i < 2) g.fillRect(-100, y[i + 1] - 8, W + 200, 16); g.restore(); } });
   scene(cW1, (g, t) => {       // complete calm
@@ -530,11 +613,11 @@ export function build(tl) {
   scene(cW3, (g, t) => {       // everybody, slowly
     const q = smooth(range(t, cW3 + .02, cW3 + .26)), k = E.camAt([[cW3, key([-2, 6, -24], [0, 23, TZ], 1330, 0)], [cX, key([-2, 6, -20], [0, 23, TZ], 1380, 0)]], t);
     world(g, t, k, { light: LT('titan', 'heaven', .5), post: false, st: { ex: .02, still: true, ribbon: 'WAIT' }, part: .7, sky: g => storm(g, t, .9) }, () => {
-      A(11, TZ, TH, g => D.titan(g, { t, hl: [-330, -640], cl: lerp(0, .5, q), hr: [430, -400], look: [lerp(-.85, 0, q), lerp(0, .9, q)], pit: q * .5, eye: 1 + .3 * q, brow: lerp(1.2, -.9, q), browY: q * .5, mouth: q > .5 ? 'o' : 'teeth', glow: 1.2 }), { sh: .3 });
+      A(11, TZ, TH, g => D.titan(g, { t, headTop: true, hl: [lerp(-330, -410, q), lerp(-640, -1000, q)], cl: 0, hr: [lerp(430, 410, q), lerp(-400, -1000, q)], cr: 0, look: [lerp(-.85, 0, q), lerp(0, .5, q)], hy: -26 * q, eye: 1 + .35 * q, brow: lerp(1.2, -.9, q), browY: q * .5, mouth: q > .5 ? 'o' : 'teeth', glow: 1.2 }), { sh: .3 });
       for (let i = 0; i < 3; i++) A([-17, -24, -15.5][i], 44 - i, 14 - i, g => { saintGlow(g, t, .4); C.human(g, { ...K.saint, t, seed: i * 4 + 5, skin: skins[i], wings: C.wingsFn(t), armsTop: true, hl: [-200, -330], hr: [230, -350], cl: .2, cr: .2, pit: .5 * q, face: { eye: 1 + .6 * q, look: [lerp(.9, .2, q), lerp(0, .8, q)], brow: lerp(1.2, -.9, q), mouth: q > .5 ? 'o' : 'teeth' } }); }, { y: [30, 22.5, 17][i] - 5, sh: 0 });
       for (const [i, n, x] of [[0, 'giant2', 1.2], [1, 'giant3', 21], [2, 'giant', 9.6]]) A(x, 41.5, 11 - (i === 2 ? 1.5 : 0), H_(n, { t, seed: i * 3, hr: [230, -330], face: { eye: 1 + .6 * q, look: [0, .5 * q], brow: lerp(1.3, -.9, q), mouth: q > .5 ? 'o' : 'teeth' } }), { sh: .24 });
     });
-  }, (g, t) => T.bubble(g, t, cW3 + .22, cX - .01, 'HEY!!!', 380, 560, 640, 760, 130));
+  }, (g, t) => T.bubble(g, t, cW3 + .22, cX - .01, 'HEY!!!', 270, 455, 560, 690, 96));
 
   // ================= 9 — VOTE, AND STRAIGHT BACK INTO FRAME ONE =================
   const pick = s('Be') + .42, FR = DUR - .4, VE = FR - .04;
@@ -551,17 +634,17 @@ export function build(tl) {
   scene(FR, (g, t) => { hook(g, t - DUR); F.flash(g, .35 * Math.exp(-(t - FR) * 12)); }, () => {});
 
   // ---------- eliminations: 32 teams, every drop has a cause on screen, nobody returns afterwards ----------
-  const o1 = launch + .12, o2 = brd, o3 = hitH + .5, o4 = sweep + .3, OUT = (...n) => n.map(T.team);
-  S.counter = [[0, 32], [o1, 28, .4], [o2, 27, .001], [o3, 21, .5], [o4, 16, .5], ...hits.map((h, i) => [h, 13 - i * 3, .001])];
-  S.cVis = t => smooth(range(t, cB1 + .05, cB1 + .25)) * (1 - range(t, cS1 - .1, cS1));
-  S.hud = (g, t) => { T.outCard(g, t, o1, OUT('BENGALS', 'DOLPHINS', 'JETS', 'PATRIOTS'), 1.1); T.outCard(g, t, o2, OUT('RAIDERS'), .8); T.outCard(g, t, o3, OUT('RAMS', 'TEXANS', 'CARDINALS', 'SEAHAWKS', '49ERS', 'COLTS'), 1.25); T.outCard(g, t, o4, OUT('JAGUARS', 'PANTHERS', 'FALCONS', 'BUCS', 'BROWNS'), 1.05);
-    T.finalFour(g, t, cS1 + .06, cX - .15, [['TITANS', '#2a5f96', cS1 + .2], ['GIANTS', '#1a4fc9', cS1 + .4], ['SAINTS', '#241f2b', tSt], ['RAVENS', '#4a2d91', reach + .1]]); };
+  const EV = [['BENGALS', launch + .1, 0], ['DOLPHINS', launch + .4, 1], ['JETS', launch + .7, 2], ['PATRIOTS', launch + 1.0, 3], ['RAIDERS', brd, 0], ['RAMS', hitH + .22, 0], ['TEXANS', hitH + .5, 1], ['COLTS', land1, 2], ['49ERS', land2, 3], ['JAGUARS', sweep + .14, 0], ['PANTHERS', sweep + .34, 1], ['BUCS', sweep + .58, 2], ['BROWNS', sweep + .8, 3], ['SEAHAWKS', sky3[0], 0], ['CARDINALS', sky3[1], 1], ['FALCONS', sky3[2], 2]];
+  { const all = [...EV.map(q => q[0]), ...OUTN, 'TITANS', 'GIANTS', 'SAINTS', 'RAVENS']; if (new Set(all).size !== 32 || all.length !== 32) throw new Error('32 teams: ' + all.length); }
+  S.counter = [[0, 32], ...EV.map(([n, q], i) => [q, 31 - i, .001]), ...hits.map((h, i) => [h, 13 - i * 3, .16])];
+  S.cVis = t => smooth(range(t, cB1 + .05, cB1 + .25)) * (1 - range(t, cX - .12, cX));
+  S.hud = (g, t) => T.feed(g, t, EV.map(([n, q, i]) => [q, n, i]));
   S.subY = t => t > cX ? -402 : 1385;
   S.forEach((x, i) => { if (i && !(x.t0 > S[i - 1].t0 + .3)) throw new Error('scene order ' + i + ' ' + S[i - 1].t0 + ' ' + x.t0); });
-  S.cues = { cA2, cA3, foot0, cA4, cB1, cB2, cB3, tUn, cB4, rise, cB5, launch, cB6, slam, cC1, cC2, cC3, cC4, cC5, toss, cC6, brd, cC7, hatOn, cD1, cD2, cD3, cD4, hitH, cD5, cD6, cE1, cE2, cE3, cE4, tSee, sweep, cE5, cF1, cF2, ram: ram_, cF3, cF4, cF5, cG1, cG2, cG3, hits, cG4, tUp, last, cH1, tTi, cH2, stomp, cH3, cH4, GT, cH5, cH6, pun, cS1, cS2, tSt, cS3, cS4, blast, block, cS5, cV, cV2, cW1, reach, cW2, wink, fly, cW3, cX, pick, FR, DUR };
+  S.cues = { cA2, cA3, foot0, cA3b, cA4, cB1, cB2, cB3, tUn, tSk, cB4, rise, cB5, launch, cB6, slo, slam, cB7, cC1, cC2, cC3, cC4, cC5, kk, toss, cC6, brd, cC7, hatOn, cD1, cD2, cD3, cD4, hitH, cD5, cD6, land1, land2, cE1, cE2, cE3, cE4, tSee, sweep, cE5, cF1, cF2, ram: ram_, sky3, cF3, cF4, cF5, cG1, cG2, cG3, hits, cG4, tUp, last, cH1, tTi, cH2, stomp, cH3, cH4, GT, cH5, cH6, pun, cH7, block2, cS1, cS2, tSt, cS3, cS4, blast, block, cS5, cV, cV2, cW1, reach, cW2, wink, fly, cW3, cX, pick, FR, DUR };
   S.whips = [[cC1, 1], [cD1, -1], [cE1, 1], [cF1, -1], [cG1, 1]];
-  S.blur = [[cA2, cA3], [launch - .1, launch + .5], [slam - .2, slam + .1], [cC5, cC6], [brd - .3, brd + .1], [cD3, cD4], [hitH, hitH + .4], [sweep - .1, sweep + .6], [cF2, cF2 + .6], [tTi - .5, tTi + .1], [stomp - .2, stomp + .2], [GT, GT + .5], [blast, block + .2], [cX, cX + .4]];
-  S.impacts = [hitH, tTi, block]; S.cuts = S.map(x => x.t0);
+  S.blur = [[cA2, cA3], [launch - .1, launch + .5], [slam, slam + .08], [cC5, kk], [toss, cC6], [brd - .3, brd + .1], [cD3, cD4], [hitH, hitH + .4], [sweep - .1, sweep + .6], [cF2, cF2 + .6], [tTi - .5, tTi + .1], [stomp - .2, stomp + .2], [GT, GT + .5], [blast, block + .2], [cX, cX + .4]];
+  S.impacts = [slam, toss, hitH, tTi, block2, block]; S.cuts = S.map(x => x.t0);
   return S;
 }
 const pulseP = (t, a, d) => t < a || t > a + d ? 0 : Math.sin(Math.PI * (t - a) / d);
