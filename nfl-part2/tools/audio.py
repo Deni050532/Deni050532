@@ -188,78 +188,61 @@ def goofy(t0, t1, line, g=.17):
 def flute(m, t, d, g=.085): n = int((d + .15) * SR); tt = np.arange(n) / SR; f = mtof(m) * (1 + .005 * np.sin(2 * np.pi * 5.5 * tt) * np.minimum(1, tt / .2)); ph = 2 * np.pi * np.cumsum(f) / SR; put(lead, (np.sin(ph) + .18 * np.sin(2 * ph) + .02 * noise(n)) * np.minimum(1, tt / .05) * np.minimum(1, (n / SR - tt) / .15), t, g, .2)
 def twang(m, t, g=.2): n = int(.9 * SR); tt = np.arange(n) / SR; put(keys, lp(saw(mtof(m), n, vib=.004), 2600) * np.exp(-tt / .28) * np.minimum(1, tt / .003), t, g, -.2)
 G = groove
-# 1 hook: the bar the finale ends on, a rising wrong-note slide as the hand arrives, dead stop on WAIT
-G(0, c['GRAB'] - .02, ['Dm'], .8); boom(perc, c['GRAB'], .7); riser(music, c['cutB'], .75, .3); hit_(c['cutB'], .8)
-for i in range(4): pizz([62, 63][i % 2], c['cutB'] + .14 + i * .16, .15)
-hit_(c['cutC'], .7); choir('Dm', c['cutC'], c['cutD'] - .2, .12); hit_(c['cutD'], .9); G(c['cutD'], c['cut2'] - .04, ['Dm', 'Bb'], 1.05, march=True)
-# 2 eagles: heroic fanfare, then the flock eats the key
-for i, m in enumerate([62, 65, 69, 74]): brass([m, m - 5], c['cut2'] + .02 + i * .13, .11 if i < 3 else .55, .32)
-G(c['cut2'] + .1, c['tBal'], ['Bb', 'C'], .95); twang(50, c['tBal'] + .5, .25)
-nn = int((c['dk1'] - c['tBal']) * SR); k_ = np.linspace(0, 1, nn); put(music, np.sin(2 * np.pi * np.cumsum(40 + 18 * k_ ** 2) / SR) * k_, c['tBal'], .38); choir('Dm', c['tBal'] + .4, c['dk1'], .15)
-t = c['tBal'] + .5; g = .13
-while t < c['dk1'] - .1: taiko(t, g, dec=.25); g *= 1.09; t += B / 2
-riser(music, c['dk1'], 1.2, .35); hit_(c['lamp'], .9)
-for i in range(6): pizz([50, 51, 50, 53, 50, 49][i], c['cutF1'] + .1 + i * .19, .16)
-for i, m in enumerate([62, 66, 69]): pizz(m, c['reveal'] + .12 + i * .07, .16)
-hit_(c['oE'], .6)
-# 3 steel: anvil-heavy work groove, triumphant chord, whistle, everything stops; lunch gets a lazy bass and a flute
-hit_(c['h1'], .6); hit_(c['h2'], .6); G(c['h2'] + .1, c['up1'], ['Dm', 'Gm'], 1.0, march=True)
-for i, m in enumerate([62, 66, 69, 74]): brass([m, m - 5, m - 12], c['up1'] - .02 + i * .09, .08 if i < 3 else .28, .4)
-for m, d, L_ in [(74, .1, .3), (72, .44, .2), (69, .68, .5)]: flute(m, c['cutL'] + d, L_, .09)
-for i in range(3): bass_note([38, 45, 38][i], c['cutL'] + .1 + i * .36, .3, .28)
-# 4 Texas: swagger, then all of it at once; Dallas gets the slowest guitar again
-for i, (m, d) in enumerate([(62, 0), (69, .2), (62, .4), (69, .6), (65, .78)]): twang(m, c['cut4'] + .06 + d)
-for i in range(4): bass_note(38, c['cut4'] + i * .22, .2, .3)
-hit_(c['zo'], .8); G(c['zo'], c['cut4b'], ['D', 'Gsus'], 1.05, march=True); twang(50, c['cut4b'] + .1, .34); twang(45, c['cut4b'] + .32, .34)
-for i in range(6): taiko(c['tNot'] + .02 + i * .085, .12 + .06 * i, dec=.2)
-hit_(c['run'], .9); G(c['run'], c['cutF'] - .04, ['D', 'Gsus'], .95, march=True)
-for i, m in enumerate([58, 57, 56, 55]): brass([m - 12, m], c['o5'] + .02 + i * .16, .13 if i < 3 else .36, .4)
-# 5 stampede, and the longest drum fill in Buffalo
-G(c['cut5'], c['smash'] - .03, ['Dm', 'Bb'], 1.1, march=True); hit_(c['smash'], 1.1); G(c['smash'] + .35, c['tTab'] - .1, ['Bb', 'C'], .95)
-pad('F', c['tTab'], c['jump'], .1, att=.05, rel=.2, bright=2400)
-for i, m in enumerate([65, 69, 72, 77]): pizz(m, c['tTab'] + .02 + i * .06, .12)
-riser(music, c['fzA'], .4, .3); hit_(c['imp'], 1.4); G(c['imp'] + .14, c['cut6'], ['Bb', 'C'], 1.05, march=True)
-# 6 war groove -> clash -> a tired little waltz for the referee
-G(c['cut6'], c['tDet'], ['Dm', 'Gm'], 1.0); hit_(c['tDet'] + .3, .7); riser(music, c['bang'], .6, .3); hit_(c['bang'], 1.2); G(c['bang'] + .1, c['cut7'] + .3, ['Dm', 'Gm'], 1.1, march=True)
-for i, m in enumerate([62, 60, 57, 55, 53]): twang(m, c['toss'] + .1 + i * .3, .22); bass_note(m - 24, c['toss'] + .1 + i * .3, .24, .26)
-# 7 nothing but footsteps
-pad('A', c['cut8'], c['st1'] - .1, .07, att=.2, bright=800)
-for i, x in enumerate([c['st1'], c['st2']] + c['hits']): boom(perc, x, .7 + .07 * i); braam(x, .16 + .06 * i, dur=1.0)
-nn = int((c['cut9'] - c['st2']) * SR); k_ = np.linspace(0, 1, nn); put(music, np.sin(2 * np.pi * (36.7 + 6 * k_) * np.arange(nn) / SR) * k_ ** 1.5, c['st2'], .3)
-for i, x in enumerate(c['hits']): brass([50 + i, 57 + i, 62 + i], x, .13, .36)
-# 8 the Giants' own fanfare; the shadow lands on it; whisper; full reveal
-hit_(c['cut9'], .7); G(c['cut9'], c['tBk'], ['Dm', 'Bb'], 1.0, march=True)
-for i, m in enumerate([62, 66, 69]): brass([m, m + 5], c['tBk'] + i * .1, .09 if i < 2 else .42, .34)
-pad('Dm', c['shade'], c['cut10'], .08, att=.4, bright=700); choir('Dm', c['cut9b'], c['tUp'], .08)
-for i, m in enumerate([62, 61, 60, 59]): pizz(m, c['tUp'] + .02 + i * .17, .14)
-riser(music, c['tTi'], .95, .45); choir('Dm', c['cut10'], c['tTi'], .13); hit_(c['tTi'], 1.6); boom(music, c['tTi'], .8, 60, 25, 1.5)
-choir('Dm', c['tTi'], c['cut10d'], .15); braam(c['cut10c'] + .1, .45); pad('Dm', c['cut10c'], c['stomp'], .1, att=.1, bright=1000); hit_(c['stomp'], 1.3)
-goofy(c['cut10e'] + .05, c['cut10f'], [62, 61, 62, 65, 64, 62, 61, 57], .15)
-for i in range(6): pizz([57, 58, 60, 61, 62, 63][i], c['cut10f'] + .1 + i * .1, .15)
-pizz(74, c['cut10f'] + .82, .18)
-# 9 the lightning trick, dead air, delivered back
-G(c['cut11'], c['chg'], ['Bb', 'C'], .95); pad('Dm', c['chg'], c['fire'], .12, att=.2, bright=1700); riser(music, c['fire'], .8, .4); hit_(c['fire'], 1.1)
-pad('Gm', c['fire'] + .3, c['grab'] - .05, .1, att=.1, bright=1100); boom(perc, c['grab'], .9); pizz(50, c['cut11c'] + .12, .16)
-riser(music, c['thr'], .5, .3); hit_(c['thr'], .8); hit_(c['boom'], 1.6)
-for i, m in enumerate([58, 57, 56, 55]): brass([m - 12, m], c['oC'] + .02 + i * .11, .09 if i < 3 else .2, .38)
-# 10 trophy: smug march, wrong, heaven, stare-down
-goofy(c['cut12'] + .08, c['tWr'] - .1, [62, 66, 69, 66], .14); hit_(c['tWr'], 1.0)
-choir('F', c['tWr'], c['cut12c'], .17); pad('F', c['tWr'], c['tSt'], .12, att=.1, bright=2600); pad('C', c['tSt'], c['cut12c'], .12, att=.1, bright=2600)
-for i, m in enumerate([65, 69, 72, 77, 81, 77, 84, 81]): piano(m, c['cut12b'] + .05 + i * .14, .8, .14)
-hit_(c['cut12c'], .9); G(c['cut12c'], c['cut12d'], ['Dm', 'Bb'], 1.05, march=True); choir('Dm', c['cut12c'], c['cut12d'], .12)
-t = c['cut12d'] + .02
-for m in [50, 50, 51, 50, 50, 53, 51, 50, 49]: twang(m, t, .24); t += .29
-for x in (c['cut12d'], c['ey2'], c['ey3'], c['ey4']): taiko(x, .5, dec=.4)
-# 11 the heist: tiptoe
-for i in range(12): pizz([50, 57, 53, 57, 51, 57, 50, 45, 50, 57, 53, 49][i], c['cut13'] + .06 + i * .145, .16)
-pizz(81, c['cut13b'] + .1, .2); riser(music, c['cut14'], .45, .3)
-# 12 finale: same key and bar as frame one, no ending
-hit_(c['cut14'], 1.0); G(c['cut14'], DUR, ['Dm', 'Bb'], 1.0, march=True); riser(music, DUR, .9, .25)
+# 1 hook: tiger over buffalo, then a foot that is far too large. the finale runs straight back into this bar
+G(0, c['cA2'], ['Dm'], .95, march=True); hit_(c['cA2'], .6); G(c['cA2'], c['foot0'] - .16, ['Bb', 'C'], 1.0, march=True); riser(music, c['foot0'], .5, .3); hit_(c['foot0'], 1.3); boom(perc, c['foot0'], .8, 52, 24, 1.4)
+hit_(c['cA4'], .7); G(c['cA4'], c['cB1'] - .04, ['Dm', 'Bb'], 1.05, march=True)
+# 2 Bengals sneak, a table is found, then the longest drum fill in Buffalo
+for i, m in enumerate([50, 53, 52, 53, 50, 57, 56, 53, 50, 53, 52, 53]): pizz(m + 12, c['cB1'] + .05 + i * .22, .15); (bass_note(38, c['cB1'] + .05 + i * .22, .2, .28) if i % 2 == 0 else None)
+G(c['cB3'] + .9, c['tUn'] - .1, ['Dm', 'Gm'], .8); nn = int((c['cB5'] - c['tUn']) * SR); k_ = np.linspace(0, 1, nn); put(music, np.sin(2 * np.pi * np.cumsum(38 + 20 * k_ ** 2) / SR) * k_, c['tUn'], .34)
+t = c['tUn'] + .1; g = .12
+while t < c['cB5'] - .08: taiko(t, g, dec=.22); g *= 1.07; t += B / 2
+hit_(c['cB5'], 1.0); G(c['cB5'] + .05, c['cB6'], ['Bb', 'C'], 1.12, march=True); riser(music, c['slam'], .6, .35); hit_(c['slam'], 1.3)
+# 3 pirates against horses: sea-shanty bounce, twang for the ranch, dead stop when the rope goes tight
+goofy(c['cC1'], c['cC2'], [62, 65, 69, 65], .17); G(c['cC2'], c['cC3'] - .1, ['Dm', 'C'], .9)
+for i, m in enumerate([62, 57, 53, 50]): twang(m, c['cC3'] + .06 + i * .16, .24)
+hit_(c['cC4'], .6); G(c['cC4'] + .05, c['toss'], ['Dm', 'Gm'], 1.05, march=True); slide_ = c['toss']; hit_(c['toss'], .8); riser(music, c['brd'], .8, .3); hit_(c['brd'], 1.2)
+for i, m in enumerate([62, 66, 69, 74]): twang(m, c['cC7'] + .12 + i * .13, .2)
+# 4 ram against longhorn: stare-down, heartbeat, silence, KA-BOOM
+for i in range(5): bass_note([38, 38, 41, 38, 33][i], c['cD1'] + .05 + i * .28, .24, .32); twang([62, 62, 65, 62, 57][i], c['cD1'] + .05 + i * .28, .18)
+G(c['cD2'], c['cD4'] - .04, ['Dm', 'Bb'], 1.0, march=True); riser(music, c['cD4'], .8, .35); hit_(c['hitH'], 1.6); boom(music, c['hitH'], .8, 60, 25, 1.4)
+for i, m in enumerate([58, 57, 56, 55]): brass([m - 12, m], c['cD6'] + .05 + i * .17, .14 if i < 3 else .4, .38)
+# 5 two bushes, one clock, and a sound they have both heard before
+goofy(c['cE1'] + .04, c['cE2'], [57, 60, 57, 62], .14)
+for i in range(9): pizz([74, 69][i % 2], c['cE2'] + .05 + i * .115, .11)
+pad('Dm', c['cE2'], c['cE3'], .1, att=.4, bright=900); riser(music, c['cE4'], 1.0, .3); hit_(c['cE4'], .7); G(c['cE4'], c['tSee'] - .15, ['Dm', 'Bb'], 1.0); riser(music, c['sweep'], .4, .3); hit_(c['sweep'], 1.2); G(c['sweep'] + .1, c['cE5'] + .1, ['Bb', 'C'], 1.1, march=True)
+for i, m in enumerate([62, 60, 57]): pizz(m, c['cE5'] + .3 + i * .16, .16)
+# 6 birds: fanfare, dogfight, then tiptoe
+for i, m in enumerate([62, 65, 69, 74]): brass([m, m - 5], c['cF1'] + .02 + i * .11, .1 if i < 3 else .4, .32)
+G(c['cF2'], c['cF3'] - .1, ['Bb', 'C', 'Dm'], 1.1, march=True); hit_(c['ram'], .7)
+for i in range(13): pizz([50, 57, 53, 57, 51, 57, 50, 45, 50, 57, 53, 49, 50][i], c['cF3'] + .06 + i * .152, .16)
+choir('F', c['cF4'], c['cF5'], .16); pad('F', c['cF4'], c['cF5'], .1, att=.05, bright=2600); pizz(50, c['cF5'] + .1, .18); pizz(49, c['cF5'] + .35, .18); pad('Dm', c['cF5'], c['cG1'] - .1, .08, att=.2, bright=800)
+# 7 the Giants' own fanfare. footsteps stop it. nothing. then him.
+hit_(c['cG1'], .8); G(c['cG1'], c['cG2'], ['Dm', 'Bb'], 1.1, march=True)
+for i, m in enumerate([62, 66, 69]): brass([m, m + 5], c['cG2'] + i * .1, .09 if i < 2 else .42, .34)
+goofy(c['cG2'] + .5, c['cG3'] - .15, [62, 66, 69, 66], .15)
+for i, x in enumerate(c['hits']): boom(perc, x, .75 + .09 * i); braam(x, .2 + .07 * i, dur=.9); brass([50 + i, 57 + i, 62 + i], x, .13, .36)
+nn = int((c['tTi'] - c['cH1']) * SR); k_ = np.linspace(0, 1, nn); put(music, np.sin(2 * np.pi * np.cumsum(30 + 26 * k_ ** 2) / SR) * k_ ** 1.2, c['cH1'], .5)
+riser(music, c['tTi'], .8, .5); choir('Dm', c['cH1'], c['tTi'], .15); hit_(c['tTi'], 1.7); boom(music, c['tTi'], .9, 60, 24, 1.6); choir('Dm', c['tTi'], c['cH4'], .2)
+hit_(c['stomp'], 1.6); boom(music, c['stomp'], 1.0, 52, 22, 1.8); G(c['cH3'], c['cH4'], ['Dm', 'Bb'], .9, march=True); hit_(c['cH4'] - .22, .9)
+pad('Dm', c['cH4'], c['GT'], .1, att=.05, bright=1000); hit_(c['GT'], .8); goofy(c['cH5'] + .05, c['cH6'] - .1, [62, 61, 62, 65, 64, 62], .16); G(c['cH6'], c['cS1'], ['Dm', 'Gm'], 1.0, march=True)
+# 8 a slow oom-pah for a very relaxed Titan; heaven; the bang; one enormous sustained argument
+for i in range(4): bass_note([26, 33][i % 2] + 12, c['cS1'] + .05 + i * .24, .2, .4)
+choir('F', c['cS2'] - .5, c['cS4'], .19); pad('F', c['cS2'] - .3, c['cS3'], .13, att=.25, bright=2600); pad('C', c['cS3'], c['cS4'], .13, att=.1, bright=2800)
+for i, m in enumerate([65, 69, 72, 77, 81, 77, 84, 81, 77, 72]): piano(m, c['cS2'] + .05 + i * .16, .8, .14)
+for i, m in enumerate([62, 66, 69, 74]): brass([m, m - 5, m - 12], c['cS3'] + .02 + i * .1, .09 if i < 3 else .4, .36)
+riser(music, c['blast'], .6, .45); hit_(c['blast'], 1.2); hit_(c['block'], 1.6); G(c['block'] + .1, c['cV2'], ['Dm', 'Bb', 'Gm', 'A'], 1.2, march=True); choir('Dm', c['block'], c['cV2'], .16)
+for i in range(3): hit_(c['cV2'] + i * .07, .5)
+G(c['cV2'] + .2, c['cW1'], ['Dm', 'A'], 1.25, march=True)
+# 9 cut mid-bar to a sunny afternoon
+for i in range(8): pizz([62, 66, 69, 66, 62, 57, 62, 66][i], c['cW1'] + .16 + i * .17, .1)
+pizz(74, c['reach'] + .1, .16); pizz(78, c['reach'] + .2, .16); pizz(86, c['wink'], .2); riser(music, c['cX'], .7, .35); pizz(50, c['cW3'] + .03, .2)
+# 10 finale: same key and bar as frame one, no ending
+hit_(c['cX'], 1.2); G(c['cX'], DUR, ['Dm', 'Bb'], 1.0, march=True); riser(music, DUR, .9, .25)
 
 mus = pads + bass + perc + keys + lead + music
 mus = mus + reverb(pads * .6 + keys * .6 + lead * .7 + perc * .2, 1.6, 4500) * .4
 gate = np.ones(N)
-for a, b_ in [(c['cutB'] - .08, c['cutB'] - .01), (c['up1'] + .5, c['cutL'] + .02), (c['stl'] - .3, c['cut4'] - .01), (c['tNot'] - .06, c['tNot'] + .02), (c['cutF'] - .02, c['o5'] - .01), (c['fzA'] + .04, c['imp'] - .01), (c['cut7'] + .3, c['toss'] + .02), (c['tQ'] + .3, c['cut8'] - .02), (c['st1'] - .4, c['st1'] - .02), (c['shade'] - .2, c['shade'] - .02), (c['tTi'] - .14, c['tTi'] - .01), (c['cut10b'], c['cut10c'] - .02), (c['cut11'] - .06, c['cut11'] - .01), (c['grab'] + .22, c['cut11d'] - .02), (c['thr'] + .22, c['boom'] - .01), (c['tWr'] - .2, c['tWr'] - .01), (c['ey4'] + .5, c['cut13'] + .01), (c['shh'] + .5, c['cut13b'] + .02)]: gate[int(a * SR):int(b_ * SR)] = .03
+for a, b_ in [(c['foot0'] - .1, c['foot0'] - .01), (c['cB5'] - .08, c['cB5'] - .01), (c['slam'] - .12, c['slam'] - .01), (c['cC3'] - .08, c['cC3'] + .01), (c['toss'] - .06, c['toss'] - .01), (c['cD4'], c['hitH'] - .01), (c['tSee'] - .1, c['sweep'] - .3), (c['cF4'] - .08, c['cF4'] - .01), (c['cG3'] - .05, c['hits'][0] - .01), (c['cG4'] + .1, c['cH1'] - .02), (c['tTi'] - .16, c['tTi'] - .01), (c['stomp'] - .1, c['stomp'] - .01), (c['block'] - .04, c['block'] - .01), (c['cW1'] - .01, c['cW1'] + .12), (c['wink'] + .22, c['cW3'] - .3), (c['cX'] - .06, c['cX'] - .01)]: gate[int(a * SR):int(b_ * SR)] = .02
 gate = signal.lfilter([.004], [1, -.996], gate); gate[0:2000] = 1; mus *= gate[:, None]
 b, a = signal.iirpeak(2200, 0.6, fs=SR); mus = mus - .35 * signal.lfilter(b, a, mus, axis=0)
 # ================== SFX ==================
@@ -365,90 +348,97 @@ def thud(t, g=.6): impact(t, g)
 for t in np.arange(0, DUR, 11.0):   # crowd bed, muted for the silent beats
     smp('ambience', t, .32, dur=12, fi=.5 if t else .01, fo=1.0)
 bed = np.ones(N)
-for a, b_ in [(c['tW'] + .5, c['cut4']), (c['fzA'], c['imp'] - .02), (c['st1'] - .55, c['cut9']), (c['shade'], c['tTi'] - .02), (c['cut10b'], c['cut11']), (c['grab'] + .1, c['boom'] - .02), (c['tWr'], c['cut14'])]: bed[int(a * SR):int(b_ * SR)] = .05
+for a, b_ in [(c['cD4'], c['hitH'] - .02), (c['cG3'], c['tTi'] - .02), (c['cW1'], c['cX'])]: bed[int(a * SR):int(b_ * SR)] = .05
 sfx *= signal.filtfilt([.002], [1, -.998], bed)[:, None]
 def whistle(t, g=.4, dur=.6, **k): smp('whistle', t, g, dur=dur, fo=.08, **k)
-STEP = [c['st1'], c['st2']] + c['hits']
+STEP = c['hits']
 def buzz(x): blip(x, 880, .26); blip(x + .08, 587, .26); boom(sfx, x, .25, 80, 40, .25)
 def steps(t0, n, d, g=.16):
     for i in range(n): thud(t0 + i * d, g)
+def gallop(t0, t1, g=.2, d=.13):
+    t = t0
+    while t < t1:
+        for q in (0, .045, .08): boom(sfx, t + q, g * .5, 110, 55, .06); put(sfx, bp(noise(int(.05 * SR)), 300, 1800) * np.exp(-np.arange(int(.05 * SR)) / SR / .012), t + q, g * .5, np.sin(t * 9) * .5)
+        t += d
+def mega(t, g=1.0):   # a foot the size of a parking lot: slam, sub, debris
+    thud(t, 1.3 * g); boom(sfx, t, 1.0 * g, 50, 21, 1.1); smp('cannon', t, .8 * g, rate=.55, fo=.7); smp('crash', t + .03, .45 * g, rate=.7, dur=1.1, fo=.5); crackle(t + .1, .7, .25 * g, 700)
 # 1 hook
-heartbeat(.02, .5); heartbeat(.4, .4); slide(.12, .55, 420, 760, .06); whoosh(c['GRAB'] + .1, .7, .55, 90, 260); smp('gasp', c['GRAB'] + .12, .35, dur=.4); thud(1.18, .6); clank(1.18, .16, 240); whoosh(c['cutB'], .5, .6, 200, 1800); slide(c['cutB'] - .15, .5, 300, 900, .14)
-pop(c['cutB'] + .1, .35); 
-for i in range(3): smp('squeak', c['cutB'] + .2 + i * .22, .14, dur=.16, rate=1.1 + .1 * i)
-smp('cheer', c['cutC'], .55, dur=.7, rate=1.25, fo=.1); smp('gasp', c['cutC'], .5, dur=.5); whoosh(c['cutD'], .4, .5, 300, 3000)
-steps(c['cutD'], 11, .095, .24); smp('lion', c['cutD'] + .12, .4, dur=.7, pan=.5); smp('caw', c['cutD'] + .3, .3, dur=.6, pan=-.4); clank(c['cutD'] + .4, .1, 600)
-# 2 eagles / ravens
-whoosh(c['cut2'], .5, .4); smp('eagle', c['cut2'] + .1, .4, dur=.9); smp('eagle', c['cut2b'] + .1, .28, rate=.9, dur=.5)
-for i in range(12): whoosh(c['cut2'] + .1 + i * .2, .2, .1, 200, 600, (-1) ** i * .5)
-smp('caw', c['tBal'] + .42, .35, pan=.5); smp('flock', c['tBal'] + .3, .34, fi=.8, dur=2.9, fo=.4); smp('flock', c['cut2c'] - .1, .5, a=.4, dur=2.3, rate=.92, fi=.3, fo=.15); smp('eagle', ws('so'), .4, rate=1.2, dur=.5)
-smp('gasp', c['cut2c'] + .1, .25, dur=.5); slide(c['dk1'] - .45, .42, 420, 90, .14); clank(c['lamp'], .4, 180); click_snap(c['lamp'], .5); hum(c['lamp'], c['cutF1'] + .2, 120, .05)
-click_snap(c['cutF1'] + .06, .4); smp('caw', c['cutF1'] + .75, .14, pan=-.6, dur=.5); smp('squeak', c['cutF1'] + .2, .1, dur=.2); click_snap(c['reveal'] + .08, .35); smp('caw', c['reveal'] + .22, .3, rate=1.25, dur=.4); pop(c['reveal'] + .2, .3)
-thud(c['oE'], .7); buzz(c['oE']); whoosh(c['cut3'] - .12, .3, .3)
-# 3 steel
-for x in (c['h1'], c['h2']): clank(x, .7, 330); clank(x, .3, 517); thud(x, .8)
-whoosh(c['cut3b'] + .1, .3, .3); clank(c['clk1'], .6, 250); thud(c['clk1'], .6); zap(c['clk1'], .3, .2); 
-for i in range(8): x = c['up0'] + .1 + i * (c['up1'] - c['up0']) / 8; thud(x, .45); clank(x, .16, 260 + 40 * (i % 4), (-1) ** i * .4)
-clank(c['up1'], .5, 200); thud(c['up1'], .9); smp('steam', c['tW'], .75, dur=1.05, fo=.25)
-for q in (.14, .22): clank(c['cutL'] + q, .1, 900)
-for i in range(3): crackle(c['cutL'] + .35 + i * .25, .16, .22, 700)
-smp('caw', c['stl'] - .42, .1, rate=1.2, dur=.3, pan=.6); clank(c['stl'] + .1, .14, 1900, .4); pop(c['stl'] - .05, .3); whoosh(c['stl'] + .38, .3, .16, 300, 900, .5)
-for q in range(3): blip(c['stl'] + .22 + q * .05, 4200, .04)
-# 4 Texas / Dallas
-whoosh(c['cut4'], .4, .35); click_snap(c['cut4'] + .3, .15); clank(c['cut4'] + .45, .08, 1900); whoosh(c['zo'] + .35, .9, .6, 200, 2200); smp('cheer', c['zo'] + .25, .6, dur=1.9, fo=.4); smp('horn', c['zo'] + .7, .22, rate=1.5, dur=.6, pan=.5); steps(c['zo'] + .3, 14, .12, .13)
-slide(c['tNot'] - .25, .22, 900, 600, .07); pop(c['tNot'], .3); steps(c['tNot'], 7, .08, .22); smp('buffalo', c['run'] - .05, .4, dur=1.3, rate=1.2, fo=.2); smp('cheer', c['run'], .55, a=.3, dur=1.35, fo=.1); smp('horn', c['run'] + .7, .3, rate=1.45, dur=.4, pan=.4); whoosh(c['run'] + .15, .4, .5, 300, 3000); slide(c['run'] + .15, .9, 500, 1100, .08)
-thud(c['o5'], .6); buzz(c['o5']); slide(c['o5'] + .25, .55, 700, 330, .07)
-# 5 buffalo / table
-smp('buffalo', c['cut5'], .85, dur=1.5, fo=.3); steps(c['cut5'], 15, .085, .3); smp('buffalo', c['cut5b'], .6, a=.3, dur=1.1, rate=.9); smp('crash', c['smash'], 1.0, fo=.5); clank(c['smash'], .5, 210); clank(c['smash'] + .16, .3, 330, .4); clank(c['smash'] + .34, .25, 280, -.4); thud(c['smash'], 1.1); buzz(c['smash'] + .2)
-crackle(c['smash'] + .55, .18, .25, 700)
-for i in range(4): thud(c['smash'] + .35 + i * .12, .25)
-smp('cheer', c['cut5c'], .35, dur=1.7, fo=.3); chime(c['tTab'] + .02, 86, .16); chime(c['tTab'] + .12, 90, .14); boing(c['jump'], .3, 200); slide(c['jump'], .3, 400, 1200, .12); heartbeat(c['fzA'] + .08, .45)
-slide(c['imp'] - .16, .15, 1300, 500, .14); smp('table', c['imp'] - .01, 1.0, fo=.4); smp('crash', c['imp'], .6, rate=1.2, dur=.8, fo=.4); thud(c['imp'], 1.3); smp('cheer', c['imp'] + .12, .8, a=.4, dur=1.0, fo=.25); pop(c['imp'] + .22, .4)
-# 6 vikings / lions / resignation
-smp('horn', c['cut6'], .4, dur=.9, rate=.85); smp('cheer', c['cut6'] + .1, .35, rate=.85, dur=1.2, a=.4); steps(c['cut6'], 14, .11, .22); smp('lion', c['tDet'] + .28, .8, dur=.8); steps(c['tDet'] + .1, 9, .12, .22)
-smp('crash', c['bang'], .8, rate=1.1, dur=.9, fo=.4); thud(c['bang'], 1.2); clank(c['bang'], .4, 260); buzz(c['bang'] + .2)
-for i in range(6): clank(c['bang'] + .16 + i * .13, .12, 420 + 90 * (i % 3), (-1) ** i * .5); thud(c['bang'] + .1 + i * .14, .25)
-smp('squeak', c['strip'] - .05, .2, dur=.2); whoosh(c['toss'], .3, .4); clank(c['drop'] + .47, .12, 2300); clank(c['drop'] + .62, .06, 2300); pop(c['tQ'] - .22, .4)
-steps(c['tQ'] + .45, 4, .24, .1); whoosh(c['tw'] - .3, .3, .22, 300, 800, -.3); smp('whistle', c['tw'], .55, dur=.3, fo=.06); smp('caw', c['tw'] + .24, .14, rate=1.3, dur=.3, pan=.5)
-# 7 footsteps
-smp('gasp', c['st1'] + .12, .18, dur=.4)
-for i, x in enumerate(STEP): thud(x, .75 + .07 * i); boom(sfx, x, .55, 55, 24, .8)
-for k in range(8): clank(c['st2'] + .06 + k * .07, .09 - .008 * k, 2300 + 300 * (k % 3), (k % 3 - 1) * .5)
-slide(c['st2'] + .08, .4, 500, 900, .04)
-for i, x in enumerate(c['hits']): click_snap(x + .02, .35); blip(x + .02, 880 - 90 * i, .24); blip(x + .08, 587 - 60 * i, .2)
-smp('gasp', c['hits'][0], .3, rate=1.1, dur=.6)
-# 8 giants / titans
-for q in (.3, .75, 1.2): thud(c['cut9'] + q, .5)
-smp('cheer', c['cut9'] + .1, .4, dur=2.1, fo=.2); whoosh(c['shade'] + .3, 1.1, .5, 60, 180); smp('gasp', c['shade'] + .55, .22, dur=.6); slide(c['tUp'], .45, 700, 330, .07); heartbeat(c['cut10'] + .1, .5); heartbeat(c['cut10'] + .5, .55)
-thud(c['tTi'], 1.4); smp('thunder', c['tTi'], 1.0, dur=2.0, fo=1.0); boom(sfx, c['tTi'], .8, 58, 24, 1.0); smp('lion', c['tTi'] + .05, .35, rate=.5, dur=1.0); smp('gasp', c['cut10b'] + .02, .6, dur=.45, fo=.1)
-hum(c['cut10c'], c['cut10d'] + .1, 48, .16, 3); zap(c['cut10c'] + .12, .3, .14); dust_hiss(c['cut10c'], .9, .2); whoosh(c['stomp'] - .1, .4, .6, 60, 160); thud(c['stomp'], 1.4); smp('cannon', c['stomp'], .7, rate=.6, fo=.6); smp('bear', c['stomp'] + .12, .4, rate=.55, dur=.7)
-whoosh(c['cut10e'] + .15, .5, .4, 90, 300); pop(c['fair'], .35)
-for i in range(3): smp('squeak', c['fair'] + .05 + i * .2, .13, dur=.15, rate=1.2)
-for i in range(4): thud(c['cut10f'] + .12 + i * .14, .3)
-clank(c['cut10f'] + .66, .2, 300); smp('gasp', c['cut10f'] + .7, .16, rate=1.3, dur=.35)
-# 9 lightning
-whoosh(c['cut11'], .35, .35); pop(c['bWk'] + .1, .35); smp('thunder', c['chg'], .45, dur=1.2, rate=.85, fo=.5)
-for i in range(4): zap(c['chg'] + .05 + i * .18, .22, .12 + .05 * i, (-1) ** i * .5)
-smp('thunder', c['fire'], 1.0, dur=1.2, fo=.5); zap(c['fire'], .5, .4); thud(c['fire'], 1.1); zap(c['grab'], .3, .35); thud(c['grab'], 1.1); clank(c['grab'], .2, 200); hum(c['grab'] + .05, c['cut11c'] + .06, 110, .08, 9)
-slide(c['cut11c'] + .06, .3, 640, 300, .07); pop(c['cut11c'] + .12, .3); whoosh(c['thr'], .4, .7, 150, 2200); smp('lion', c['thr'] - .1, .4, rate=.55, dur=.45); zap(c['thr'], .4, .3)
-smp('thunder', c['boom'], 1.0, dur=1.4, fo=.8); smp('cannon', c['boom'], .8, rate=.8, fo=.5); thud(c['boom'], 1.4); zap(c['boom'], .4, .35); buzz(c['oC']); dust_hiss(c['oC'], .4, .15); smp('squeak', c['oC'] + .12, .12, dur=.2)
-# 10 trophy / saint
-whoosh(c['cut12'] + .3, .9, .4, 70, 200); shimmer(c['cut12'] + .1, .9, .1, 2000); smp('choir', c['tWr'] - .02, .55, dur=3.0, fo=.9); thud(c['tWr'], .7); shimmer(c['tWr'], 1.6, .2, 1500)
-for i, m in enumerate([77, 81, 84, 89]): chime(c['tSt'] - .15 + i * .09, m, .14, (i - 1.5) / 2)
-whoosh(c['cut12c'], .4, .5); thud(c['cut12c'], .7); hum(c['cut12c'], c['cut12d'], 70, .14, 6)
-for i in range(6): zap(c['cut12c'] + .15 + i * .29, .24, .16, (-1) ** i * .5)
-for x in (c['cut12d'], c['ey2'], c['ey3'], c['ey4']): whoosh(x, .22, .35, 300, 2500); thud(x, .3)
-# 11 heist
-for i in range(5): blip(c['cut13'] + .06 + i * .19, 1500 + 120 * (i % 2), .06); smp('squeak', c['cut13'] + .1 + i * .19, .05, dur=.12)
-clank(c['shh'] - .02, .12, 1300); pop(c['shh'] + .02, .35); slide(c['cut13b'] + .05, .4, 300, 420, .08); smp('gasp', c['cut13b'] + .18, .35, rate=.8, dur=.35)
-# 12 finale
-smp('caw', c['cut14'], .7); whoosh(c['cut14'], .6, .6, 200, 2600); thud(c['cut14'] + .1, .7); smp('lion', c['cut14'] + .3, .3, rate=.55, dur=1.2); smp('cheer', c['cut14'] + .1, .5, dur=2.6, fo=.6)
+smp('tiger', .0, .8, dur=.9); whoosh(.25, .5, .5, 200, 1800); gallop(0, 1.4, .3, .1); smp('buffalo', .35, .5, dur=.9, pan=.4); smp('cheer', .3, .35, dur=1.2, a=.3); smp('crash', c['cA2'], .4, dur=.6); thud(c['cA2'], .6)
+whoosh(c['foot0'] - .12, .5, .8, 60, 200); mega(c['foot0'], .95); smp('gasp', c['foot0'] + .1, .35, dur=.5); slide(c['foot0'] + .25, .4, 700, 420, .07); whoosh(c['cA4'], .4, .5, 300, 3000); smp('cheer', c['cA4'], .5, dur=1.6, fo=.3); thud(c['cA4'], .7)
+# 2 Bengals / Bills
+for i in range(3): smp('tiger', c['cB1'] + .1 + i * .55, .22 + .05 * i, dur=.45, rate=1.15 - .1 * i, pan=(i - 1) * .5)
+clank(c['cB3'] + .1, .1, 1700); clank(c['cB3'] + .22, .09, 2100, .4); smp('squeak', c['cB3'] + .5, .12, dur=.2); smp('buffalo', c['cB2'] + .25, .3, dur=.8, rate=1.15); pop(c['cB2'] + .1, .25)
+gallop(c['tUn'], c['cB4'], .1); gallop(c['cB4'], c['cB5'], .22); gallop(c['cB5'], c['cB6'] + .1, .34, .09); smp('gasp', c['tUn'] + .15, .3, dur=.5); smp('buffalo', c['rise'], .7, rate=.85, dur=1.4, fo=.3); smp('buffalo', c['cB5'], .9, dur=1.3); smp('buffalo', c['cB5'] + .4, .5, rate=1.15, dur=.9, pan=.5)
+smp('crash', c['launch'], .7, dur=1.0, fo=.4); thud(c['launch'], 1.0); boing(c['launch'] + .02, .3, 200)
+for i in range(3): smp('tiger', c['launch'] + .06 + i * .16, .4, rate=1.4 + .12 * i, dur=.4, pan=(i - 1) * .7)
+slide(c['launch'], .9, 380, 1300, .1); buzz(c['launch'] + .14); slide(c['slam'] - .3, .28, 1300, 400, .16); smp('table', c['slam'] - .01, 1.0, fo=.3); thud(c['slam'], 1.2); smp('cheer', c['slam'] + .03, .5, a=.4, dur=.6, fo=.15)
+# 3 Raiders / Broncos
+whoosh(c['cC1'], .35, .35); clank(c['cC1'] + .2, .2, 2100, -.4); clank(c['cC1'] + .45, .16, 2500, .4); smp('laugh', c['cC1'] + .3, .3, dur=.8); smp('horse', c['cC2'] + .02, .7, dur=1.2); gallop(c['cC2'] + .3, c['cC3'], .14); pop(c['cC2'] + .8, .25)
+for i in range(4): whoosh(c['cC3'] + .1 + i * .17, .2, .28, 300, 1200, (-1) ** i * .5)
+thud(c['cC4'], .5); slide(c['cC4'] + .05, .3, 300, 620, .1); smp('horse', c['cC4'] + .15, .6, rate=1.1, dur=1.0); gallop(c['cC4'] + .2, c['toss'], .26, .12); smp('gasp', c['cC4'] + .7, .25, rate=1.2, dur=.4)
+for i in range(4): boing(c['cC5'] + .08 + i * .28, .16, 170 + 30 * i, .3); thud(c['cC5'] + .2 + i * .28, .4)
+boing(c['toss'], .4, 220); slide(c['toss'], .85, 420, 1500, .13); whoosh(c['toss'] + .1, .7, .5, 200, 2400); smp('crash', c['brd'], .8, rate=1.15, dur=1.0, fo=.4); thud(c['brd'], 1.0); zap(c['brd'], .5, .4); zap(c['brd'] + .3, .3, .22, .4); buzz(c['brd'] + .16); crackle(c['brd'] + .1, .5, .3, 700)
+smp('horse', c['cC7'] + .1, .5, rate=1.15, dur=.9); pop(c['hatOn'], .4)
+# 4 Rams / Texans
+whoosh(c['cD1'], .4, .35); smp('steam', c['cD1'] + .3, .35, dur=.35, pan=-.4); smp('steam', c['cD1'] + .75, .35, dur=.35, pan=.4); smp('buffalo', c['cD1'] + .2, .3, rate=1.35, dur=.6)
+for i in range(4): thud(c['cD2'] + .1 + i * .2, .4); dust_hiss(c['cD2'] + .1 + i * .2, .2, .3, (-1) ** i * .4)
+smp('steam', c['cD2'] + .7, .5, dur=.4); gallop(c['cD3'], c['cD4'], .34, .085); whoosh(c['cD4'], .5, .6, 120, 900); heartbeat(c['cD4'] + .08, .6); smp('gasp', c['cD4'] + .3, .15, dur=.3)
+smp('crash', c['hitH'], 1.0, fo=.5); smp('cannon', c['hitH'], .9, rate=.75, fo=.6); mega(c['hitH'], .9); clank(c['hitH'], .6, 210); smp('table', c['hitH'] + .3, .5, rate=.8)
+for i in range(8): clank(c['hitH'] + .22 + i * .13, .2 - .018 * i, 260 + 70 * (i % 4), (-1) ** i * .6); thud(c['hitH'] + .3 + i * .14, .3)
+buzz(c['hitH'] + .52); crackle(c['cD6'], .6, .25, 600); clank(c['cD6'] + .5, .25, 240, .4); smp('steam', c['cD6'] + .8, .25, dur=.4); shimmer(c['cD6'] + .1, .9, .06, 1900)
+# 5 Jaguars / Panthers
+for i in range(4): dust_hiss(c['cE1'] + .08 + i * .3, .24, .5, (-1) ** i * .7)
+smp('tiger', c['cE1'] + .35, .16, rate=1.3, dur=.35, pan=-.7); smp('tiger', c['cE1'] + .85, .16, rate=.85, dur=.4, pan=.7)
+for i in range(9): blip(c['cE2'] + .05 + i * .115, 1500 if i % 2 else 1100, .09)
+boom(sfx, c['cE2'] + .55, .6, 46, 24, .7); smp('tiger', c['cE3'] + .1, .4, rate=1.2, dur=.5, pan=-.5); smp('tiger', c['cE3'] + .55, .45, rate=.8, dur=.6, pan=.5); whoosh(c['cE4'] + .1, .4, .6, 200, 2200); smp('tiger', c['cE4'] + .05, .8, dur=.9)
+gallop(c['tSee'] - .3, c['sweep'], .16); smp('gasp', c['tSee'], .35, dur=.4); smp('buffalo', c['sweep'] - .12, .95, dur=1.4); smp('crash', c['sweep'] + .06, .7, dur=1.0, fo=.4); thud(c['sweep'] + .06, 1.0); gallop(c['sweep'], c['cE5'] + .3, .36, .085); buzz(c['sweep'] + .32); smp('squeak', c['cE5'] + .4, .12, dur=.2)
+# 6 Eagles / Ravens
+whoosh(c['cF1'], .5, .45); smp('eagle', c['cF1'] + .05, .5, dur=1.0); smp('eagle', c['cF2'] + .5, .35, rate=1.15, dur=.6, pan=-.5); smp('caw', c['cF2'] + .05, .5, pan=.5); smp('caw', c['ram'] + .2, .4, rate=1.2, dur=.5, pan=.5); smp('flock', c['cF2'], .5, dur=1.5, fi=.1, fo=.2); thud(c['ram'], .8); pop(c['ram'] + .02, .4)
+for i in range(6): whoosh(c['cF1'] + .2 + i * .3, .24, .22, 300, 1500, (-1) ** i * .6)
+for i in range(8): blip(c['cF3'] + .06 + i * .23, 1500 + 120 * (i % 2), .05); smp('squeak', c['cF3'] + .08 + i * .23, .05, dur=.12)
+shimmer(c['cF4'], .8, .2, 1500); chime(c['cF4'] + .02, 86, .16); chime(c['cF4'] + .12, 90, .14); boom(sfx, c['cF4'] + .25, .5, 46, 24, .6); slide(c['cF5'] + .3, .3, 380, 300, .08); smp('caw', c['cF5'] + .75, .22, rate=1.2, dur=.4)
+# 7 Giants. footsteps. quiet. the Titan
+whoosh(c['cG1'], .4, .4); smp('cheer', c['cG1'] + .1, .4, dur=1.6, fo=.2); smp('buffalo', c['cG1'] + .35, .3, rate=1.3, dur=.7)
+for q in (.2, .62, 1.04): thud(c['cG1'] + q, .75); boom(sfx, c['cG1'] + q, .4, 70, 32, .5)
+for i in range(4): smp('squeak', c['cG2'] + .15 + i * .29, .09, dur=.14, rate=.9)
+smp('buffalo', c['cG2'] + .5, .14, rate=1.6, dur=.4); clank(c['cG2'] + .3, .12, 300, .5); clank(c['cG2'] + .9, .12, 340, .5); slide(c['cG3'] - .3, .25, 500, 300, .06)
+for i, x in enumerate(c['hits']):
+    mega(x, .55 + .14 * i); click_snap(x + .02, .35); blip(x + .02, 880 - 90 * i, .22); blip(x + .08, 587 - 60 * i, .18)
+smp('gasp', c['hits'][0] + .1, .35, rate=1.1, dur=.6); smp('horse', c['hits'][1] + .05, .35, rate=1.2, dur=.6, pan=.5); gallop(c['hits'][0], c['cG4'], .14, .1)
+slide(c['tUp'] + .1, .5, 620, 330, .035); boom(sfx, c['last'], .9, 48, 22, .9)
+smp('thunder', c['cH1'], .3, dur=.7, fo=.2); mega(c['tTi'], 1.15); smp('thunder', c['tTi'], 1.0, dur=2.2, fo=1.0); smp('lion', c['tTi'] + .04, .8, rate=.45, dur=1.3); smp('bear', c['tTi'] + .02, .7, rate=.5, dur=1.0); zap(c['tTi'], .4, .3)
+whoosh(c['stomp'] - .16, .5, .9, 50, 160); mega(c['stomp'], 1.5); smp('thunder', c['stomp'] + .05, .6, rate=.8, dur=1.5, fo=.8); smp('gasp', c['stomp'] + .16, .3, dur=.5); dust_hiss(c['stomp'] + .1, .9, .4); whoosh(c['cH3'] + .4, .9, .55, 80, 500); hum(c['cH3'], c['cH4'], 46, .18, 3)
+whoosh(c['cH4'] + .15, .6, .6, 70, 260); pop(c['GT'], .45); smp('squeak', c['GT'] + .02, .3, dur=.3); smp('gasp', c['GT'] + .05, .5, rate=1.2, dur=.5); slide(c['GT'] + .06, .55, 340, 1100, .12)
+for i in range(4): smp('squeak', c['cH5'] + .1 + i * .28, .11, dur=.15, rate=1.2)
+pop(c['cH5'] + .28, .3); hum(c['cH5'], c['cH6'], 50, .14, 2); smp('bear', c['cH5'] + .75, .3, rate=.5, dur=.6)
+gallop(c['cH6'] + .28, c['pun'][0], .3, .1)
+for x in c['pun']: thud(x, 1.0); clank(x, .4, 190); smp('crash', x, .3, rate=1.3, dur=.4)
+# 8 Saints
+for i in range(4): smp('bear', c['cS1'] + .28 + i * .2, .5, rate=.6, dur=.2, a=.1)
+for i in range(3): thud(c['cS1'] + .3 + i * .32, .35)
+smp('choir', c['cS2'] - .45, .7, dur=3.2, fo=.7); shimmer(c['cS2'] - .2, 1.8, .22, 1500); whoosh(c['cS2'], .9, .45, 300, 1400)
+for i, m in enumerate([77, 81, 84, 89]): chime(c['cS3'] + i * .09, m, .15, (i - 1.5) / 2)
+hum(c['cS3'] + .2, c['blast'], 180, .12, 14); whoosh(c['blast'] - .1, .6, .7, 300, 3200); zap(c['blast'], .4, .4); smp('cannon', c['blast'], .7, rate=.9, fo=.4); mega(c['block'], 1.1); smp('thunder', c['block'], .9, dur=1.6, fo=.7); clank(c['block'], .5, 160)
+hum(c['block'], c['cW1'] - .02, 74, .16, 8)
+for i in range(11): zap(c['block'] + .2 + i * .33, .26, .2, (-1) ** i * .6)
+smp('lion', c['cS5'] + .2, .5, rate=.5, dur=1.2); smp('crash', c['cV'] + .28, .6, dur=1.0, fo=.4); smp('cheer', c['cV'], .4, dur=1.6); pop(c['cV'] + .18, .35); pop(c['cV'] + .55, .35); thud(c['cV'] + .3, .8); thud(c['cV'] + .9, .8)
+for i in range(3): whoosh(c['cV2'] + i * .04, .24, .5, 300, 2600); thud(c['cV2'] + .06 + i * .04, .5)
+smp('lion', c['cV2'] + .1, .4, rate=.55, dur=.85, fo=.02); smp('bear', c['cV2'] + .25, .4, rate=.8, dur=.7, fo=.02)
+# 9 heist: birdsong and very small feet
+for i in range(4): blip(c['cW1'] + .2 + i * .33, 3100 + 500 * (i % 2), .035, .5); blip(c['cW1'] + .26 + i * .33, 3700, .03, .5)
+for i in range(6): smp('squeak', c['cW1'] + .14 + i * .2, .09, dur=.12, rate=1.1)
+clank(c['reach'] + .02, .16, 1500); pop(c['reach'] + .1, .35); chime(c['wink'], 96, .2); smp('caw', c['fly'], .55, rate=1.1, dur=.6); whoosh(c['fly'] + .12, .5, .7, 300, 2800); smp('flock', c['fly'], .4, dur=.5)
+slide(c['cW3'] + .05, .2, 420, 520, .08); smp('gasp', c['cW3'] + .1, .5, rate=.85, dur=.35); smp('lion', c['cW3'] + .22, .55, rate=.6, dur=.45); pop(c['cW3'] + .22, .4)
+# 10 finale
+smp('caw', c['cX'] + .1, .6); whoosh(c['cX'], .6, .6, 200, 2600); smp('cheer', c['cX'] + .1, .5, dur=3.2, fo=.6); smp('lion', c['cX'] + .3, .3, rate=.5, dur=1.2)
+for i, q in enumerate([.1, .9, 1.7, 2.5, 3.3, 4.1]): mega(c['cX'] + q, .5 if i else .7)
 for i in range(4): pop(c['pick'] + i * .07, .36)
-smp('caw', c['cut14'] + 1.5, .22, pan=.5, rate=1.1); thud(c['cut14'] + 1.1, .4); thud(c['cut14'] + 2.0, .4); whoosh(c['FR'] - .15, .6, .6, 80, 260); smp('gasp', c['FR'] + .02, .3, dur=.45)
+smp('caw', c['cX'] + 2.6, .25, pan=.5, rate=1.1); smp('tiger', c['cX'] + 4.4, .2, dur=.5); whoosh(c['FR'] - .1, .5, .6, 200, 2200); gallop(c['FR'], DUR, .3, .1); smp('tiger', c['FR'] - .02, .4, dur=.4, fo=.05)
 
-FADE = [(ws('the') - .05, 10.36, .35, .18), (10.36, 10.8, .2, .12), (c['cutL'], we('lunchtime') + .03, .4, .4), (c['cut4b'] - .05, ws('somehow'), .6, .5), (ws('yet') - .1, c['imp'] - .02, .3, .3),
- (c['cut7'] - .15, c['strip'], .45, .4), (c['cut8'] - .05, c['cut8'] + .3, .3, .25), (c['cut8b'], c['st2'] + .35, .55, .5), (ws('And', 3) - .05, we('And', 3) + .1, .5, .4), (ws("they're") - .05, c['cut10'] - .02, .35, .3), (ws('figures') - .05, we('figures'), .6, .5), (c['pick'] - .05, we('battle') + .05, .55, .45)]   # filled after the narration check (tools: snr)
+FADE = [(26.75, ws('loses') + .3, .55, .7), (c['cE1'] - .02, we('other') + .02, .45, .4), (50.54, 50.8, .6, .35), (c['cS1'] - .02, we('Titan') + .02, .5, .42), (ws('you', 2) - .1, ws('Saints') - .02, .5, .55), (c['cF3'], c['cF5'], .7, .7), (c['cW1'], c['cW3'], .5, .55), (c['pick'] - .05, we('battle') + .05, .6, .45)]
 sfx_out = sfx + reverb(sfx, 1.6, 6000, seed=9) * 0.3
+for a_, b_ in [(c['cG4'] + .12, c['last'] - .02), (c['last'] + .28, c['cH1']), (c['cW1'], c['cW1'] + .12), (c['tTi'] - .16, c['tTi'] - .015)]:   # true quiet: tails and reverb are cut as well
+    k_ = np.ones(N); k_[int(a_ * SR):int(b_ * SR)] = .06; k_ = signal.filtfilt([.004], [1, -.996], k_); sfx_out *= k_[:, None]; mus *= k_[:, None]
 sfx_out[int(DUR * SR):] = 0; mus[int(DUR * SR):] = 0   # no fade: the last bar runs straight into the first
 # stem mastering: slow leveler so the score sits at an even level under the narration
 # (applied to the music stem itself before the level lock, so mix.py's ratio is untouched)

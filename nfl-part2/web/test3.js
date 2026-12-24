@@ -1,0 +1,8 @@
+import * as C from './cast.js'; import * as Q from './cast3.js'; const K = C.CAST; let g; export function init(c) { g = c.getContext('2d'); }
+export function renderFrame(f) { const t = f / 30; g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#4fae5a'; g.fillRect(0, 0, 1080, 1920); const B = (x, y, s, o) => { g.save(); g.translate(x, y); g.scale(s, s); Q.quad(g, { t, ...o }); g.restore(); }, G = (x, y, s, fn) => { g.save(); g.translate(x, y); g.scale(s, s); fn(g); g.restore(); };
+ const r = t;
+ B(170, 300, .3, { kind: 'tiger', run: r }); B(520, 300, .3, { kind: 'tiger', crouch: 1, lick: 1, headOver: Q.bib }); B(880, 300, .3, { kind: 'tiger', leap: 1, claws: 1, roar: 1, pitch: -.15 });
+ B(170, 600, .3, { kind: 'jaguar', crouch: .9, look: [.8, 0] }); B(520, 600, .3, { kind: 'panther', crouch: .9 }); B(880, 600, .3, { kind: 'panther', run: r + .3 });
+ B(170, 920, .3, { kind: 'ram', paw: r }); B(560, 920, .3, { kind: 'longhorn', paw: r + .3, steam: 1 }); B(900, 920, .3, { kind: 'ram', run: r, brow: 1.3 });
+ B(170, 1290, .28, { kind: 'horse' }); B(520, 1290, .28, { kind: 'horse', rear: 1, mouth: 'shout' }); B(900, 1290, .28, { kind: 'horse', buck: 1, mouth: 'teeth', rider: g => C.human(g, { ...K.pirate, t, stance: 40, face: { eye: 1.5, mouth: 'shout' } }) });
+ B(170, 1580, .26, { kind: 'horse', run: r }); B(520, 1560, .28, { kind: 'longhorn', run: r }); G(860, 1580, .3, g => Q.bush(g, t, 1, {})); G(160, 1880, .15, g => Q.bigBoard(g, 'RAIDERS', 'OOPS', t, 1)); G(420, 1880, .1, g => Q.foot(g)); G(560, 1860, .4, g => Q.seat(g)); G(720, 1820, .4, g => Q.fork(g)); B(900, 1880, .26, { kind: 'tiger', eye: 1.6, brow: -1, mouth: 'wob', sweat: 1, tail: 'tuck' }); }

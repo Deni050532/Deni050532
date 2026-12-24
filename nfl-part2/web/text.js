@@ -1,22 +1,20 @@
 // Channel caption style: heavy uppercase sans, thick dark outline, team-coloured names, word-locked.
 import { W, H, clamp, lerp, backOut, easeOut } from './core.js';
 import { INK } from './engine.js';
-const Y = '#ffd93b', TEAM = { PHILADELPHIA: '#4fe0a0', EAGLES: '#4fe0a0', BALTIMORE: '#b592ff', RAVENS: '#b592ff', PITTSBURGH: '#ffc531', HOUSTON: '#ff7a72', TEXAS: '#ff7a72', DALLAS: '#9fc3ff', BUFFALO: '#6aa8ff', BILLS: '#6aa8ff', MAFIA: '#6aa8ff', MINNESOTA: '#c08cff', VIKINGS: '#c08cff', DETROIT: '#5fb8ff', LIONS: '#5fb8ff', GIANTS: '#6aa8ff', TENNESSEE: '#6fe3ff', TITANS: '#6fe3ff', CHARGERS: '#6fd0ff', ORLEANS: '#f0cd7a', SAINTS: '#f0cd7a' };
+const Y = '#ffd93b', TEAM = { PHILADELPHIA: '#4fe0a0', EAGLES: '#4fe0a0', BALTIMORE: '#b592ff', RAVENS: '#b592ff', PITTSBURGH: '#ffc531', HOUSTON: '#ff7a72', TEXAS: '#ff7a72', DALLAS: '#9fc3ff', BUFFALO: '#6aa8ff', BILLS: '#6aa8ff', MAFIA: '#6aa8ff', MINNESOTA: '#c08cff', VIKINGS: '#c08cff', DETROIT: '#5fb8ff', LIONS: '#5fb8ff', GIANTS: '#6aa8ff', TENNESSEE: '#6fe3ff', TITANS: '#6fe3ff', TITAN: '#6fe3ff', BENGALS: '#ff9a4a', RAIDERS: '#d5dbe8', BRONCOS: '#ff9a4a', DENVERS: '#ff9a4a', RAMS: '#7fa8ff', TEXANS: '#ff7a72', JACKSONVILLE: '#5fd6cf', CAROLINA: '#6fc4ff', CHARGERS: '#6fd0ff', ORLEANS: '#f0cd7a', SAINTS: '#f0cd7a' };
 // | splits captions, *word* = yellow; team names colour themselves
-const G = `If every|*NFL* team|became its|*actual* name...|who would|!survive?!
-Philadelphia brings|an *army*|of Eagles.
-Baltimore brings|*so* *many*|Ravens...|the *sun*|!disappears.!|Good luck finding|the *football.*
-Pittsburgh builds|an entire|*steel* *fortress.*|Unfortunately...|it's *lunchtime.*
-Houston brings|the *entire* state|of Texas.|And somehow...|Dallas gets|!eliminated!|!AGAIN.!
-Buffalo unleashes|a *stampede.*|And Bills Mafia|finally finds|a *table*|they haven't|!destroyed! yet.
-Minnesota brings|Vikings.|Detroit brings|Lions.|At this point,|the *referee*|has officially|!resigned.!
-But then...|the entire|stadium starts|!shaking.!
-The New York|Giants|are *back.*|And for the|first time...|they're looking|*UP.*
-The Tennessee|Titans.|*Actual* *ancient*|Titans.|They make|the Giants|look like|*action* *figures.*
-The Chargers|try their|*lightning* trick|*again.*|Tennessee|*catches* it.|And throws it|right !back.!
-So that's it,|right?|!Wrong.!|The New Orleans|Saints|have *divine*|*intervention.*
-But while|everyone's arguing|about who's|*stronger...*|Baltimore just|!stole! the|*trophy.*
-So who's|*actually* winning|this battle?`;
+const G = `If every|*NFL* team|became its|*actual* name...|who would|!survive?!|*Part* *two.*
+The Bengals|see *one*|buffalo|and think|it's *dinner.*
+Unfortunately,|Buffalo brought|the *entire*|Bills Mafia.
+The Raiders|try to *steal*|Denver's horses.|There's just|*one* *problem.*|Nobody told|the Broncos.
+The Rams|challenge|the Texans|to a !headbutt.!|The stadium|!loses.!
+Jacksonville|and Carolina|spend *ten* *minutes*|trying to *ambush*|each other.|Neither sees|Buffalo coming.
+The Eagles|control the *sky.*|But Baltimore|isn't even|*fighting.*|They're watching|the *trophy.*
+The Giants|thought they were|the *biggest* things|on the field.|*Then...*
+the Tennessee|Titans|showed up.|And suddenly,|the Giants|didn't look|so *giant* anymore.
+But how|do you beat|a Titan?|Apparently,|you call in|the Saints.
+And while|everybody's *arguing*|about who's|*stronger...*|Baltimore just|!stole!|the *trophy.*
+Be *honest.*|Who *actually*|wins this|battle?`;
 // ---------- TikTok safe zone: all readable text stays inside ----------
 export const SAFE = { x0: 70, x1: 900, y0: 180, y1: 1500 }, CX = 485;
 const inX = (x, w) => clamp(x, SAFE.x0 + w / 2 + 6, SAFE.x1 - w / 2 - 6), inY = (y, h) => clamp(y, SAFE.y0 + h / 2 + 4, SAFE.y1 - h / 2 - 4);
@@ -70,7 +68,7 @@ export const team = n => [n, COL[n]];
 const chip = (g, w, h, c, txt, fs) => { g.beginPath(); g.roundRect(-w / 2, -h / 2, w, h, 18); g.fillStyle = c; g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 6; g.stroke(); g.font = `800 ${fs}px OS`; const m = g.measureText(txt).width; g.save(); if (m > w - 28) g.scale((w - 28) / m, 1); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText(txt, 0, 3); g.restore(); };
 const cross = (g, w, h, k) => { g.lineCap = 'round'; for (const [c, l] of [['#0b1022', 17], ['#ff2d3c', 9]]) { g.strokeStyle = c; g.lineWidth = l; g.beginPath(); g.moveTo(-w / 2 + 8, -h / 2 + 8); g.lineTo(lerp(-w / 2 + 8, w / 2 - 8, clamp(k * 2)), lerp(-h / 2 + 8, h / 2 - 8, clamp(k * 2))); if (k > .5) { g.moveTo(w / 2 - 8, -h / 2 + 8); g.lineTo(lerp(w / 2 - 8, -w / 2 + 8, clamp(k * 2 - 1)), lerp(-h / 2 + 8, h / 2 - 8, clamp(k * 2 - 1))); } g.stroke(); } };
 // one "OUT" card per knocked-out team, right under the counter
-export function outCard(g, t, t0, list, dur = .95) { list.forEach(([n, c], i) => { const u = t - t0 - i * .12; if (u < 0 || u > dur) return; const q = backOut(clamp(u / .18), 2), o = clamp((u - dur + .15) / .15); g.save(); g.translate(206, 392 + i * 84); g.rotate(-.03); g.scale(q * (1 - o), q * (1 - o)); rec(g, 'out', n, -116, -35, 116, 35); chip(g, 232, 70, c, n, 40); cross(g, 232, 70, clamp((u - .16) / .18)); g.restore(); }); }
+export function outCard(g, t, t0, list, dur = .95) { list.forEach(([n, c], i) => { const u = t - t0 - i * .12; if (u < 0 || u > dur) return; const q = backOut(clamp(u / .18), 2), o = clamp((u - dur + .15) / .15); g.save(); g.translate(432 + (i % 3) * 190, 292 + Math.floor(i / 3) * 70); g.rotate(-.02); g.scale(q * (1 - o) * .8, q * (1 - o) * .8); rec(g, 'out', n, -116, -35, 116, 35); chip(g, 232, 70, c, n, 40); cross(g, 232, 70, clamp((u - .16) / .18)); g.restore(); }); }
 // elimination board: every footstep knocks a row of cards off the wall. steps: hit time per card row
 export function board(g, t, t0, t1, list, hits) { if (t < t0 || t > t1) return; const k = backOut(clamp((t - t0) / .18), 1.4), sh = hits.reduce((a, h) => t > h ? a + Math.exp(-(t - h) * 9) : a, 0); g.save(); g.translate(CX + Math.sin(t * 70) * 14 * sh, 820 + Math.cos(t * 83) * 12 * sh); g.rotate(Math.sin(t * 60) * .012 * sh); g.scale(.835 * k, .835 * k); const n = hits.length, hh = 160 + n * 128; g.beginPath(); g.roundRect(-484, -hh / 2, 968, hh, 34); g.fillStyle = 'rgba(11,16,40,.94)'; g.fill(); g.strokeStyle = '#ffd23f'; g.lineWidth = 9; g.stroke(); g.font = '800 62px OS'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#ff4b55'; g.fillText('ELIMINATED', 0, -hh / 2 + 64); if (k <= 1.02 && k > .98) rec(g, 'board', 'board', -488, -hh / 2 - 4, 488, hh / 2 + 4);
   list.forEach(([nm, c], i) => { const r = Math.floor(i / 3), cols = r === n - 1 && list.length % 3 ? list.length % 3 : 3, x = (i % 3 - (cols - 1) / 2) * 312, y = -hh / 2 + 178 + r * 126, h = t - hits[r] - (i % 3) * .03, z = h > 0 ? Math.exp(-h * 12) * .3 : 0; g.save(); g.translate(x, y + (h > .12 ? 14 : 0)); g.scale(1 + z, 1 + z); g.rotate(h > 0 ? (i % 2 ? .09 : -.08) : 0); chip(g, 296, 100, h > 0 ? '#4a4d5e' : c, nm, 50); if (h > 0) cross(g, 296, 100, clamp(h / .1)); g.restore(); }); g.restore(); }

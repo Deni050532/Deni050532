@@ -315,8 +315,8 @@ export function buffalo(g, o) { // original bison: shaggy hump, tiny angry eyes,
   g.save(); g.translate(290, -470 + bob * .5); g.rotate(.1 + Math.sin(ph) * .08); g.beginPath(); for (let i = 0; i <= 22; i++) { const a = i / 22 * TAU, r = (i % 2 ? 225 : 262) + Math.sin(t * 12 + i) * 6; g.lineTo(Math.cos(a) * r, -30 + Math.sin(a) * r * 1.02); } g.closePath(); ink(g, dk);
   for (const d of [-1, 1]) { pth(g, [[d * 130, -150], [d * 300, -150, d * 290, -330], [d * 220, -230, d * 110, -235]]); ink(g, '#fff3d8'); }
   pth(g, [[-130, -150], [0, -220, 130, -150], [140, 60, 90, 150], [0, 200, -90, 150], [-140, 60, -130, -150]]); ink(g, fur); ell(g, 0, 105, 100, 66); ink(g, '#c08a68', 10); for (const d of [-1, 1]) { ell(g, d * 42, 96, 17, 22); g.fillStyle = INK; g.fill(); }
-  for (const d of [-1, 1]) { const k = ((t * 3) % 1 + 1) % 1; g.save(); g.globalAlpha *= 1 - k; circ(g, d * (60 + k * 150), 130 + k * 60, 24 + 34 * k); ink(g, '#f4f0fa', 7); g.restore(); }
-  face_(g, 0, -40, 130); eyes(g, { eye: 1.2, look: [.5, .1], brow: 1.3, t, seed: 3 }, 0, -52, 70, 44, fur); g.restore(); g.restore();
+  for (const d of [-1, 1]) { const k = ((t * 3) % 1 + 1) % 1; if (o.calm) break; g.save(); g.globalAlpha *= 1 - k; circ(g, d * (60 + k * 150), 130 + k * 60, 24 + 34 * k); ink(g, '#f4f0fa', 7); g.restore(); }
+  face_(g, 0, -40, 130); if (o.mouth || o.chew) { const cw = o.chew ? Math.sin(t * 9) * 14 : 0; mouth(g, o.mouth || 'flat', cw, 146, 70, t); if (o.chew) { g.beginPath(); for (const q of [-1, 0, 1]) { g.moveTo(24 + cw, 146); g.quadraticCurveTo(70 + cw, 150 + q * 20, 104 + cw * 1.6, 150 + q * 34); } g.strokeStyle = '#3f9a45'; g.lineWidth = 11; g.stroke(); } } eyes(g, { eye: o.eye ?? 1.2, look: o.look || [.5, .1], brow: o.brow ?? 1.3, squint: o.squint, blink: o.blink, t, seed: 3 }, 0, -52, 70, 44, fur); if (o.headOver) o.headOver(g); g.restore(); g.restore();
 }
 export function box(g, open, label, t = 0) { // moving box; open 1..0 folds the flaps shut
   rr(g, -330, -420, 660, 420, 10); ink(g, '#c8955c', 16); g.fillStyle = 'rgba(60,30,20,.16)'; g.fillRect(190, -412, 132, 404);
