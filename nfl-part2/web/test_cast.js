@@ -1,0 +1,9 @@
+import * as C from './cast.js'; const K = C.CAST; let g; export function init(c) { g = c.getContext('2d'); }
+export function renderFrame(f) { const t = f / 30; g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#4fae5a'; g.fillRect(0, 0, 1080, 1920);
+  const P = (n, x, y, s, o) => { g.save(); g.translate(x, y); g.scale(s, s); C.human(g, { ...K[n], t, ...o }); g.restore(); };
+  P('giant', 150, 330, .3, { cl: 0, cr: 0, hl: [-290, -560], hr: [290, -560], armsTop: true }); P('cowboy', 400, 330, .3, { run: .1 + t, dir: 1 }); P('cowboy', 640, 330, .3, { run: .35 + t, dir: -1, face: { eye: 1.4, look: [-1, 0], mouth: 'shout' } }); P('ref', 900, 330, .3, { run: .6 + t, dir: 1, face: { look: [-1, 0], eye: 1.5 } });
+  P('giant2', 150, 700, .3, { crouch: 1, hr: [240, -420], cr: 1, cl: 1 }); P('viking', 400, 700, .3, { walk: .15, face: { look: [.9, 0] } }); P('steel', 640, 700, .3, { face: { look: [0, -.9], mouth: 'o' } }); P('miner', 900, 700, .3, { air: 1, face: { look: [-.8, .6] } });
+  P('giant', 200, 1100, .3, { hat: 'fried', skin: '#4a4358', top: '#2c2740', glove: '#5c5468', armsTop: true, hr: [250, -640], cr: 1, over: g => { g.save(); g.translate(330, -690); g.scale(.385, .385); C.jetSide(g, { t, trail: 1, pilot: { face: { eye: 1.7, mouth: 'o' } } }); g.restore(); C.gripFingers(g, 250, -640, 1, '#fff'); } });
+  const B = (x, y, s, fn) => { g.save(); g.translate(x, y); g.scale(s, s); fn(g); g.restore(); };
+  B(200, 1450, .3, g => C.beast(g, { kind: 'bear', t, stand: 1, roar: 1 })); B(560, 1450, .3, g => C.beast(g, { kind: 'lion', t, run: .2 + t })); B(900, 1450, .3, g => C.beast(g, { kind: 'lion', t, crouch: 1, look: [.9, .2] }));
+  B(150, 1860, .3, g => C.eagle(g, { t, dive: 1, scream: 1 })); B(420, 1860, .3, g => C.eagle(g, { t, perch: 1, col: '#c6203a', dk: '#8a1228', head: '#c6203a' })); B(700, 1860, .3, g => C.dolphin(g, { t, bend: .35, face: { blink: 1 } })); B(950, 1860, .3, g => C.dolphin(g, { t, bend: -.35, face: { look: [.9, 0] } })); }
